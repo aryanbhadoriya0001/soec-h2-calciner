@@ -1,7 +1,7 @@
 # Steam-Integrated Green Hydrogen for Alumina Calcination
 ### Pilot-scale (2 TPD) SOEC design, modular scale-up, and a three-technology comparison (SOEC / PEM / alkaline)
 
-> Status: **Module 1 - Basis of Design, Rev A (issued for approval)**. Conceptual design only.
+> Status: **Modules 1-4 done (BoD, electrolyzer model, balances, sizing and flowsheet), Rev A, draft for review**. Conceptual design only.
 > Not construction-ready. Public data and generic assumptions only; no plant-specific or confidential data.
 
 ## Problem
@@ -26,7 +26,7 @@ side comparison. Coal is not a GSC fuel here and appears only as a sensitivity.
 | Heat source | Refinery high-pressure steam, conditioned; electric boiler as comparison | Confirmed |
 | End user | Gas suspension calciner burner (partial fuel switch) | Confirmed |
 | Power | Generic solar-wind hybrid with grid backup | Confirmed |
-| Scale-up | n x 2 TPD modules (1, 5, ~30 modules) | Assumption |
+| Scale-up | n x 2 TPD modules (1, 5, 30 to 44 modules depending on hours) | Assumption |
 | Full-load hours | 6,000 h/y | Assumption |
 | Product purity | >= 99.9 mol% dry (fuel use) | Assumption |
 | Delivery | Low-pressure pipeline, set by burner OEM | Open |
@@ -37,7 +37,7 @@ All efficiencies: system-level AC kWh/kg H2 at burner pressure, LHV basis, begin
 SOEC reported with refinery steam and with an electric boiler.
 
 ## Layout
-`model/` electrolyzer, balances, sizing | `integration/` steam, burner, fuel substitution |
+`model/` electrolyzer, balances, sizing, heat integration | `integration/` steam, burner, fuel substitution |
 `economics/` CAPEX, OPEX, LCOH, abatement | `flowsheet/` PFD, P&ID | `config/` plant.yaml |
 `docs/` decision log, references, report | `data/` public input data | `tests/` | `outputs/`
 
