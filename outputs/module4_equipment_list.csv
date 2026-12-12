@@ -1,0 +1,17 @@
+tag,equipment,size,note,material (assumed),code / standard (verify edition)
+W-101,RO + EDI demineralisation,permeate 763 kg/h; RO area 38 m2,feed pump + EDI power 1.0 kW,316L / FRP,vendor package
+TK-101,Demin water tank,3.1 m3 (4 h),,SS304/316L or lined,API 650 / atmospheric
+PRDS-101,HP steam pressure-reducing/desuperheating station,1060 kg/h at 10 bar (OPEN),,carbon steel,ASME B31.1/B31.3
+E-101,HP steam heater / boiler,594 kW; 6 m2 incl. margin,,316L,"ASME VIII Div. 1, TEMA"
+E-102,"High-temperature recuperators (steam, H2, air)",899 kW; 599 m2 incl. margin,SCREENING +-50 %,alloy 800H / 310S class (vendor),"ASME VIII, vendor"
+H-101,Electric trim superheater,70 kW,,high-temperature alloy,IEC 60519
+R-101,SOEC stacks in hot boxes,"109 stacks, 10 hot boxes, 327 m2 active area","stack 130 V, 225 A, 29 kW each [A]",vendor,ISO 22734
+RC-101,Rectifier / transformer,3.18 MW DC rating,97 % efficiency [A],-,IEC 62477-1
+E-103,Cathode gas cooler / condenser,183 kW; 110 m2,,316L,"ASME VIII, TEMA"
+V-101,Cathode knock-out drum,"D 0.30 m x H 0.90 m, 0.1 m3",Souders-Brown,316L,ASME VIII Div. 1
+K-101,H2 recycle blower,178 m3/h; 0.9 kW,,316L,H2 service
+K-102,Sweep-air blower,1626 m3/h; 8.3 kW,,carbon steel,
+C-101,H2 compressor,"4 stages, PR 44.4, 203 kW electric incl. margin",to 40 bar (headline); discharge 173 C/stage,316L / H2 service,API 618 (reciprocating)
+D-101,H2 dryer (2-bed TSA),"140 kg sieve, 0.20 m3 per bed",1.4 kg/h water at 40 bar,316L,ASME VIII Div. 1
+TK-102,H2 storage,"61 m3, D 3.0 m, L 8.9 m; wall 58 mm",125 kg usable between 40 and 10 bar,SA-516-70 / H2 service check OPEN,ASME VIII Div. 1; B31.12
+CT-101,Cooling tower and pumps,31 m3/h; 358 kW rejected,pump 2.6 kW; fan 5.4 kW,FRP / carbon steel,vendor

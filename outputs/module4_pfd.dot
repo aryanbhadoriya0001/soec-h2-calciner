@@ -1,0 +1,27 @@
+digraph PFD {
+  rankdir=LR; fontname="Inter"; nodesep=0.35; ranksep=0.55; bgcolor="white";
+  node [shape=box, style="rounded,filled", fillcolor="#eef3f8", color="#2a6f97", fontname="Inter", fontsize=10];
+  edge [fontname="Inter", fontsize=8, color="#555555"];
+  subgraph cluster_w { label="Water"; color="#9aa5b1"; fontname="Inter"; fontsize=10;
+    RAW [label="Raw water", shape=plaintext, fillcolor="white"];
+    W101 [label="W-101\nRO + EDI"]; TK101 [label="TK-101\nDemin tank"]; }
+  subgraph cluster_h { label="SOEC hot loop (750 C)"; color="#c0392b"; fontname="Inter"; fontsize=10;
+    HP [label="HP steam\n(PRDS-101)", shape=plaintext, fillcolor="white"];
+    E101 [label="E-101\nsteam heater/boiler"]; E102 [label="E-102\nrecuperators"]; H101 [label="H-101\ntrim heater"];
+    R101 [label="R-101\nSOEC hot boxes", fillcolor="#fbe3df", color="#c0392b"];
+    AIR [label="Sweep air", shape=plaintext, fillcolor="white"]; K102 [label="K-102\nair blower"];
+    VENT [label="O2-rich vent", shape=plaintext, fillcolor="white"]; }
+  subgraph cluster_g { label="H2 cooling, compression, storage"; color="#2a6f97"; fontname="Inter"; fontsize=10;
+    E103 [label="E-103\ncooler/condenser"]; V101 [label="V-101\nknock-out drum"]; K101 [label="K-101\nrecycle blower"];
+    C101 [label="C-101\ncompressor"]; D101 [label="D-101\nTSA dryer"]; TK102 [label="TK-102\nH2 storage"];
+    BURN [label="To calciner burner\n(10 bar, OPEN)", shape=plaintext, fillcolor="white"]; }
+  PWR [label="AC power", shape=plaintext, fillcolor="white"]; RC101 [label="RC-101\nrectifier"];
+  CT [label="CT-101\ncooling water", fillcolor="#e9f5e9", color="#4c9a4c"];
+  RAW -> W101 [label="1"]; W101 -> TK101 [label="2"]; TK101 -> E101 [label="2"]; HP -> E101;
+  E101 -> E102 [label="steam"]; E102 -> H101 [label="3"]; H101 -> R101 [label="3"];
+  K101 -> R101 [label="4"]; AIR -> K102 [label="12"]; K102 -> E102 [label="12"]; E102 -> R101 [label="air", style=dashed];
+  R101 -> E102 [label="5 hot gas"]; R101 -> VENT [label="13"]; E102 -> E103 [label="cooled"]; E103 -> V101 [label="6"];
+  V101 -> K101 [label="recycle"]; V101 -> E101 [label="7 condensate", style=dashed]; V101 -> C101 [label="8"];
+  C101 -> D101 [label="9"]; D101 -> TK102 [label="10"]; TK102 -> BURN [label="11"];
+  PWR -> RC101 -> R101 [label="DC"]; E103 -> CT; C101 -> CT [label="intercoolers"];
+}
