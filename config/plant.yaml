@@ -1,0 +1,61 @@
+# Single source of truth. Tags: C confirmed, L literature, A assumption, R reference pack, O open.
+# Source ids: see docs/references.md
+meta:
+  project: Steam-integrated SOEC H2 for alumina calcination
+  rev: A
+  status: issued_for_approval
+
+plant:
+  capacity_net_h2: {value: 2000, unit: kg/day, tag: C, note: "net at full load, one module"}
+  n_modules: {value: 1, unit: "-", tag: A, scenarios: [1, 5, 30]}
+  full_load_hours: {value: 6000, unit: h/year, tag: A, sensitivity: [3000, 8000]}
+  availability: {value: 0.95, unit: "-", tag: A}
+  project_life: {value: 25, unit: year, tag: A}
+
+technology:
+  main: soec
+  cases: [soec, pem, alkaline]
+  soec_stack_temperature: {value: 750, unit: degC, tag: L, range: [700, 800], source: S10}
+  alkaline_temperature: {value: 80, unit: degC, tag: L}
+  pem_temperature: {value: 70, unit: degC, tag: R, source: S3}
+  pem_validation_case: {rated_power: 2.5e6, unit: W, tag: L, source: S8, note: "Rio Tinto Yarwun"}
+
+heat_and_steam:
+  source: refinery_hp_steam
+  conditioning: pressure_reducing_station   # turbine option at scale
+  hp_header_pressure: {value: null, unit: bar, tag: O}
+  electric_boiler_case: true
+
+power:
+  supply: solar_wind_hybrid_with_grid_backup
+  site: generic_india
+
+product:
+  purity: {value: 99.9, unit: mol%_dry, tag: A}
+  delivery_pressure: {value: null, unit: bar, tag: O, note: "set by burner OEM"}
+  storage_buffer: {value: 1.5, unit: h, tag: A}
+  o2_byproduct: vent
+
+end_use:
+  calciner_type: gas_suspension_calciner
+  baseline_fuel: hfo_lshs
+  fuel_ladder: [hfo_lshs, natural_gas, h2_blend, h2_full]
+  specific_energy: {value: 2.9, unit: GJ/t_alumina, tag: A, range: [2.65, 3.1], source: [S9]}
+  h2_penalty: {value: 0.03, unit: "-", tag: A, source: S11, note: "relative increase vs gas firing"}
+
+constants:
+  faraday: {value: 96485.33, unit: C/mol}
+  lhv_h2: {value: 120.0, unit: MJ/kg, source: S2}
+  hhv_h2: {value: 141.8, unit: MJ/kg, source: S2}
+  molar_mass_h2: {value: 2.016, unit: g/mol}
+  molar_mass_h2o: {value: 18.015, unit: g/mol}
+
+emission_factors:   # IPCC defaults - VERIFY before use
+  hfo: {value: 77.4, unit: kgCO2/GJ, tag: L}
+  natural_gas: {value: 56.1, unit: kgCO2/GJ, tag: L}
+  grey_h2_smr: {value: 10.3, unit: kgCO2e/kg_H2, tag: L, source: S2}
+
+economics:
+  capex: {value: null, tag: O, note: "sourced values only; Module 5"}
+  discount_rate: {value: null, tag: O}
+  electricity_price: {value: null, tag: O}
