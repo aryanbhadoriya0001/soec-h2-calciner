@@ -59,3 +59,85 @@ economics:
   capex: {value: null, tag: O, note: "sourced values only; Module 5"}
   discount_rate: {value: null, tag: O}
   electricity_price: {value: null, tag: O}
+
+# ---- Module 3 (balances). All [A] until replaced by sourced values. ----
+balances:
+  h2_loss_fraction: {value: 0.005, unit: "-", tag: A, note: "H2 lost in drying, purification and leaks, fraction of gross H2"}
+  anode_outlet_o2_fraction: {value: 0.40, unit: mol/mol, tag: A, note: "air sweep sized so SOEC anode outlet has this O2 fraction (limits O2 enrichment)"}
+  makeup_water_temp: {value: 25, unit: degC, tag: A}
+  condensate_temp: {value: 40, unit: degC, tag: A, note: "cathode-outlet condensate / cooled H2 after final cooler"}
+  min_approach_dt: {value: 30, unit: K, tag: A, note: "gas-gas recuperator minimum approach; sensitivity 20-50"}
+  hotbox_loss_fraction: {value: 0.02, unit: "-", tag: A, note: "heat loss from hot box as fraction of stack DC power"}
+  steam_blowdown_fraction: {value: 0.02, unit: "-", tag: A, note: "boiler blowdown as fraction of makeup water"}
+  demin_purge_fraction: {value: 0.01, unit: "-", tag: A, note: "liquid-electrolyser water loop purge, fraction of consumed water"}
+  ro_recovery: {value: 0.75, unit: "-", tag: A, note: "demineralisation plant recovery (raw water to demin water)"}
+  rectifier_eff: {value: 0.97, unit: "-", tag: A}
+  electric_heater_eff: {value: 0.99, unit: "-", tag: A}
+  aux_kwh_per_kg: {soec: 3.2, pem: 3.0, alkaline: 3.0, unit: kWh/kg, tag: A, note: "blowers, pumps, controls, cooling; excludes H2 compression to burner pressure (open)"}
+  hp_header_scenarios_bar: {value: [10, 20, 40], tag: O, note: "HP steam header pressure is OPEN; scenarios only"}
+
+# ---- Module 4 (sizing). All [A] unless stated; vendor data replaces these in detailed engineering. ----
+sizing:
+  burner_pressure_scenarios_bar: {value: [5, 10, 20], tag: O, note: "set by burner OEM; headline case is the middle value"}
+  storage_pressure_options_bar: {value: [20, 40, 100], tag: A, note: "trade-off: vessel volume vs compression energy"}
+  storage_pressure_headline_bar: {value: 40, tag: A}
+  suction_pressure_drop_bar: {value: 0.1, tag: A, note: "pressure lost between stack outlet and compressor suction"}
+  margins:
+    stack_area: {value: 0.10, tag: A, note: "installed active area over required (also helps with degradation)"}
+    heat_exchanger_area: {value: 0.20, tag: A}
+    compressor_power: {value: 0.10, tag: A}
+    vessel_volume: {value: 0.10, tag: A}
+    electrical: {value: 0.10, tag: A}
+    pump_blower_power: {value: 0.10, tag: A}
+  stack_layout:
+    cell_active_area_cm2: {value: 300, tag: A, note: "vendor-dependent"}
+    cells_per_stack: {value: 100, tag: A}
+    stacks_per_hotbox: {value: 12, tag: A}
+  heat_transfer_u:
+    boiling_w_m2k: {value: 1500, tag: A, note: "condensing steam to boiling water, plate or kettle"}
+    liquid_preheat_w_m2k: {value: 800, tag: A}
+    gas_gas_w_m2k: {value: 40, tag: A, note: "high-temperature recuperator; plate-fin or ceramic"}
+    gas_to_water_w_m2k: {value: 100, tag: A}
+    recuperator_effective_dt_factor: {value: 1.5, tag: A, note: "effective LMTD = factor x min approach; replace by composite-curve targeting"}
+    cooler_effective_dt_k: {value: 20, tag: A}
+  separator:
+    souders_brown_k_m_s: {value: 0.07, tag: A, note: "vertical drum with mesh pad; verify against GPSA data book"}
+    liquid_holdup_s: {value: 300, tag: A}
+    length_to_diameter: {value: 3.0, tag: A}
+  dryer:
+    cycle_h: {value: 8, tag: A}
+    working_capacity_kg_per_kg: {value: 0.08, tag: A, note: "3A molecular sieve working capacity"}
+    bulk_density_kg_m3: {value: 700, tag: A}
+    inlet_temp_c: {value: 40, tag: A}
+  compressor:
+    isentropic_efficiency: {value: 0.75, tag: A}
+    max_stage_ratio: {value: 3.5, tag: A}
+    intercooler_outlet_c: {value: 40, tag: A}
+    gamma_h2: {value: 1.41, tag: L, note: "cp/cv of H2 near 300 K"}
+    motor_efficiency: {value: 0.95, tag: A}
+  storage:
+    abel_noble_b_m3_mol: {value: 15.84e-6, tag: L, note: "Abel-Noble covolume for H2; verify"}
+    allowable_stress_mpa: {value: 138, tag: L, note: "SA-516-70 near 100 C; ASME II-D; verify and check H2 service"}
+    joint_efficiency: {value: 0.85, tag: A}
+    corrosion_allowance_mm: {value: 1.5, tag: A}
+    design_pressure_factor: {value: 1.10, tag: A}
+    temperature_c: {value: 40, tag: A}
+  water_treatment:
+    ro_flux_l_m2_h: {value: 20, tag: A}
+    ro_feed_pressure_bar: {value: 15, tag: A}
+    edi_kwh_per_m3: {value: 0.5, tag: A}
+    demin_tank_hours: {value: 4, tag: A}
+    pump_efficiency: {value: 0.65, tag: A}
+    steam_generator_pressure_bar: {value: 1.5, tag: A}
+  utilities:
+    cooling_water_delta_t_k: {value: 10, tag: A}
+    cooling_water_pump_dp_bar: {value: 2.0, tag: A}
+    cooling_tower_fan_kw_per_mw: {value: 15, tag: A}
+    blower_efficiency: {value: 0.6, tag: A}
+    blower_dp_bar: {value: 0.1, tag: A}
+    controls_hvac_lighting_kw: {value: 15, tag: A, note: "allowance"}
+  piping:
+    velocity_gas_m_s: {value: 20, tag: A}
+    velocity_hot_gas_m_s: {value: 25, tag: A}
+    velocity_liquid_m_s: {value: 1.5, tag: A}
+    velocity_steam_m_s: {value: 30, tag: A}
