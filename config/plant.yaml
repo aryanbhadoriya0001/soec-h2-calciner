@@ -55,10 +55,38 @@ emission_factors:   # IPCC defaults - VERIFY before use
   natural_gas: {value: 56.1, unit: kgCO2/GJ, tag: L}
   grey_h2_smr: {value: 10.3, unit: kgCO2e/kg_H2, tag: L, source: S2}
 
+# ---- Module 5 (economics). CONCEPTUAL, class 5 estimate (about -50 % / +100 %). Money in real (constant) terms, pre-tax, no subsidy. ----
+# Sourced [L] values come from the DOE Hydrogen Shot assessment (S18). Everything else is [A] and needs vendor quotes or site data.
 economics:
-  capex: {value: null, tag: O, note: "sourced values only; Module 5"}
-  discount_rate: {value: null, tag: O}
-  electricity_price: {value: null, tag: O}
+  fx_inr_per_usd: {value: 85, tag: A, note: "update to the current rate before the report"}
+  discount_rate_real: {value: 0.10, tag: A, scenarios: [0.06, 0.08, 0.10, 0.12, 0.14], note: "real WACC; Module 6 sweeps it"}
+  construction_years: {value: 1, tag: A, note: "all CAPEX at year 0; no interest during construction"}
+  electricity_price_inr_per_kwh: {value: 4.0, tag: A, scenarios: [2.5, 3, 4, 5, 6], source: S19,
+    note: "solar-only tariffs of 2.5-3 INR/kWh are quoted in the press; firming to a steady supply raises the delivered price. OPEN."}
+  steam_price_inr_per_gj: {value: 800, tag: O, note: "refinery HP steam value; site-specific, OPEN. Set to 0 for free waste heat."}
+  raw_water_inr_per_m3: {value: 40, tag: A}
+  system_uninstalled_usd_per_kw: {soec: 2500, pem: 1000, alkaline: 500, tag: L, source: S18,
+    note: "DOE Hydrogen Shot Table 2 'status' values, USD per kW electric, uninstalled, US-dollar year not stated in the table. Text ranges: PEM 700-1100, alkaline 500-750 (up to over 1500), SOEC 2000-2500."}
+  stack_cost_usd_per_kw: {soec: 300, pem: 450, alkaline: 250, tag: L, source: S18, note: "DOE Table 2 status values; used for replacement"}
+  stack_life_h: {soec: 20000, pem: 40000, alkaline: 60000, tag: L, source: S18}
+  degradation_mv_per_kh: {soec: 6.4, pem: 4.8, alkaline: 3.2, tag: L, source: S18, note: "average stack degradation rate"}
+  reference_cell_voltage_v: {soec: 1.30, pem: 2.00, alkaline: 1.78, tag: A, note: "Module 2 calibration points; scales degradation to a relative energy increase"}
+  installation_factor: {value: 1.4, tag: A, note: "installed / uninstalled direct cost; typical conceptual range 1.2-2.0. Module 6 sweeps it."}
+  engineering_owner_fraction: {value: 0.15, tag: A, note: "fraction of installed direct cost"}
+  contingency_fraction: {value: 0.20, tag: A, note: "fraction of installed direct cost plus engineering"}
+  other_bop_fraction: {value: 0.10, tag: A, note: "water treatment, cooling, civil, piping outside the DOE system boundary; fraction of electrolyser system"}
+  compressor_usd_per_kw_shaft: {value: 3000, tag: A, note: "H2 reciprocating compressor placeholder, NOT a quote"}
+  storage_usd_per_kg_steel: {value: 5, tag: A, note: "fabricated pressure vessel placeholder, NOT a quote"}
+  steel_density_kg_m3: {value: 7850, tag: L}
+  vessel_head_mass_factor: {value: 1.15, tag: A, note: "adds dished heads and nozzles to the shell mass"}
+  om_fraction_of_capex: {value: 0.03, tag: A, note: "maintenance, insurance, consumables per year, excluding stack replacement"}
+  operators: {value: 6, tag: A, note: "full-time staff for one module"}
+  labour_inr_per_person_year: {value: 1000000, tag: A}
+  delivery_cost_inr_per_kg: {value: 0.0, tag: A, note: "on-site use: plant-gate equals delivered. Trailer or pipeline delivery is out of scope."}
+  benchmarks:
+    nghm_target_usd_per_kg_2032: {value: 2.0, tag: L, source: S20, note: "Mission director statement, press report; not a notified target"}
+    sight_tender_inr_per_kg: {value: [387, 397], tag: L, source: S21, note: "refinery offtake bids, secondary press report, original documents not seen"}
+    grey_h2_inr_per_kg: {value: [150, 200], tag: L, source: S21, note: "press report estimate"}
 
 # ---- Module 3 (balances). All [A] until replaced by sourced values. ----
 balances:
