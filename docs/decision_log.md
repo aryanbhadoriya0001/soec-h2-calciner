@@ -26,6 +26,14 @@
 | D-023 | 2026-12-15 | Finding: SOEC LCOH is capital-driven (hours, installation, CAPEX, financing), alkaline is energy-driven (electricity first); full reduction path leaves SOEC 310 vs alkaline 282 INR/kg | Claim SOEC wins on cost from efficiency | Draft |
 | D-024 | 2026-12-15 | Open: couple operating hours to electricity price with an hourly renewable profile (Module 6B); flowsheet steam header is hard-coded at 10 bar | Ignore coupling | Open |
 
+| D-025 | 2026-12-15 | Carbon boundary = the standard's well-to-gate boundary (water treatment, electrolysis, purification, drying, compression); renewable generation and capital goods outside; imported heat counted at the replacement fuel | Cradle-to-gate LCA including equipment | Draft |
+| D-026 | 2026-12-15 | Refinery steam source is OPEN; base is a natural-gas boiler [O]. Results: gas 1.60, HFO 2.26, coal 2.85 kgCO2e/kg, waste heat 0. HFO and coal steam FAIL the 2 kg limit even with 100 % renewable power | Assume steam is free of emissions | Open |
+| D-027 | 2026-12-15 | Grid supply is a comparison case only; T&D loss is open (0 used), so grid results are a lower bound. Grid factor 0.71 kg/kWh from the MNRE draft methodology; latest CEA value not read. All-grid cases give 31 to 41 kg/kg, 3 to 4 times grey | Treat grid backup as compliant | Open |
+| D-028 | 2026-12-15 | Safety scope: parametric leak, dilution, blocked-outlet relief, PEM crossover, inventory, 37-row provisional HAZOP by one engineer. OPEN: fire-case relief, separation distances, consequence modelling, SIL, India MSIHC hydrogen threshold, vessel code route for H2 | Present as a completed HAZOP | Draft |
+| D-029 | 2026-12-15 | Finding: Module 4 compressor suction is 0.9 bar(a), below atmospheric, so air can enter the H2 side (HAZOP H-09, H-17, scored high). Fix by a pressurised SOEC (D-015) or add a low-suction trip, O2 analyser and welded joints | Ignore | Open, needs decision |
+| D-030 | 2026-12-15 | Project paper S2 Table 8 labels the 13 to 65 vol% range "combustion limit" (it is the detonation range) and writes MIE in "MJ" (should be mJ); the project uses 4 to 75 flammable, 13 to 65 detonation, 0.017 mJ | Copy S2 | Done |
+
 ## Open items
 HP steam pressure/temperature (Module 3: 10 bar looks enough, confirm); burner delivery pressure and H2 blend limit; stack life and degradation (sourced);
 Confirm DOE numbers against the PDF; electricity price, discount rate, steam value, FX (D-019); renewable profile data; HFO/gas price for the fuel comparison; vendor quotes for SOEC, compressor, vessel.
+Carbon and safety (Module 7): steam source; T&D loss and latest CEA factor; MNRE notification PDF and final certification text; water emission guideline; India MSIHC hydrogen threshold; fire-case relief and separation distances; stack pressure (D-029).

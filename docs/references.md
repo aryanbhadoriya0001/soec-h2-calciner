@@ -24,5 +24,14 @@ Tier A strong (peer-reviewed, official, manufacturer) | B usable with care | C b
 | S19 | Renewa News, "India's latest green-hydrogen bid ..." (2025) https://renewanews.com/blog/indias-latest-green-hydrogen-bid-shows-power-firming-not (quotes ETEnergyworld, 6 June 2025, for 2.5-3 INR/kWh solar tariffs) | C | Press secondary source; electricity price anchor only. |
 | S20 | Business Standard, "Green hydrogen cost in India to fall to $2 per kg by 2032: Mission director" (9 Sep 2025) | B | Statement by the mission director, not a notified target. |
 | S21 | JMK Research via Renewa News (May 2025): refinery offtake bids 387-397 INR/kg; grey H2 about 150-200 INR/kg | C | Secondary press report; original tender documents not seen. |
-| S22 | Indian Green Hydrogen Standard, MNRE notification (Aug 2023); press reports a 2 kgCO2e/kg H2 limit (S&P Global, Argus, CEEW) | B | NOT yet read in the primary document. Module 7 must pull the notification text and boundary. |
-
+| S22 | Green Hydrogen Standard for India, MNRE (18 Aug 2023): at most 2 kgCO2e/kg H2, non-biogenic, 12-month average, well-to-gate | B | Wording confirmed from secondary reports and the MNRE draft methodology (S23); the notification PDF itself not yet read. |
+| S23 | MNRE, Green Hydrogen Certification Scheme of India (notified 29 Apr 2025), draft Annexure A and B methodology (cdnbbsr PDF) | B | Boundary, heat clause 11.9, CEA grid factor 0.71 kg/kWh (footnote), economic allocation. DRAFT; final text not read; draft averaging wording is inconsistent (12 months vs financial year). |
+| S24 | MNRE water-drawal guidelines for green hydrogen (June 2026), press report only | C | Not read; water emission term kept at 0 [O]. |
+| S25 | EU Commission Reg. 2018/2066 Annex VI, reproducing IPCC 2006 default factors (kgCO2/GJ): natural gas 56.1, residual fuel oil 77.4, other bituminous coal 94.6 | A | Used for boiler fuel factors; net calorific basis. |
+| S26 | IEA, Global Hydrogen Review 2024: unabated natural-gas H2 emits 10 to 12 kgCO2e/kg | A | Range for the grey benchmark; base 10.3 is the low end. |
+| S27 | Hydrogen properties: OECD/NEA, HySafe (Astbury and Hawksworth 2007), H2Tools, ISO/TR 15916 | B | LFL 4, UFL 75 vol%, MIE 0.017 to 0.02 mJ, AIT 585 C. Verify against ISO/TR 15916 text. |
+| S28 | Hydrogen detonation limits in air, 13 to 65 vol% (HySafe and H2Tools) | B | S2 Table 8 mislabels this range (D-030). |
+| S29 | Seveso III Directive 2012/18/EU Annex I, hydrogen 5 t lower tier and 50 t upper tier (read through UK COMAH Schedule 1) | B | India MSIHC threshold NOT verified. |
+| S30 | SOEC safe-mode and Ni re-oxidation: Topsoe patent US10053788, fuel-cell patent US10622646, arXiv 2512.16488 | B | Re-oxidation above about 350 C; protective gas such as 95 % N2 / 5 % H2. Vendor data needed. |
+| S31 | Standards register for detailed engineering (clause numbers NOT checked): ISO 22734, NFPA 2, IEC 60079-10-1 and -20-1, API 520/521/526, ASME B31.12 and BPVC VIII, ISO 19880-1, EN 746-2, ISO 10156 | C | Follow-up list, not cited for any number. |
+| S32 | OSHA 29 CFR 1915.11 oxygen definitions: enriched at or above 22.0 vol%, deficient below 19.5 | A | CGA uses 23.5 for enriched. |

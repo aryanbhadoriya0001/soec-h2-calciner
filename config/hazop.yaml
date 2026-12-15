@@ -1,0 +1,201 @@
+# Preliminary HAZOP, Module 7. SINGLE-ENGINEER, DESK-BASED, PROVISIONAL. Severity and likelihood are 1-5 judgement scores [A], not data.
+# A real HAZOP needs a team (process, operations, instrumentation, electrical, safety), the P&IDs and vendor data. This table is a starting
+# worksheet and a learning exercise. Standards named are for follow-up in detailed engineering; clause numbers have not been checked (S31).
+nodes:
+  - {id: N1, name: "Water treatment (RO, EDI, demin tank)"}
+  - {id: N2, name: "SOEC hot boxes (stacks, steam and H2 loop, sweep air)"}
+  - {id: N3, name: "HP steam supply and conditioning"}
+  - {id: N4, name: "Cathode-outlet cooling and knock-out drum"}
+  - {id: N5, name: "H2 compression (4 stages, intercoolers)"}
+  - {id: N6, name: "H2 drying (TSA dryer)"}
+  - {id: N7, name: "H2 storage vessel (40 bar)"}
+  - {id: N8, name: "H2 delivery to the calciner burner"}
+  - {id: N9, name: "Anode outlet (O2-enriched air) vent"}
+  - {id: N10, name: "Electrical (rectifier, heaters, supply)"}
+  - {id: N11, name: "Protective gas and nitrogen package"}
+rows:
+  - {id: H-01, node: N1, guideword: Contamination, deviation: "Demin water out of specification (conductivity, silica, chloride)",
+     causes: "RO membrane failure, EDI exhaustion, change in raw water",
+     consequences: "Fouling of steam generation and stacks, faster SOEC degradation. No direct hazard to people.",
+     safeguards: "Online conductivity with divert, demin tank buffer",
+     actions: "Set the water quality limit from the SOEC vendor specification", severity: 2, likelihood: 3}
+  - {id: H-02, node: N1, guideword: Other, deviation: "Handling of cleaning and antiscalant chemicals",
+     causes: "Spill, wrong chemical, splash",
+     consequences: "Chemical burns, uncontrolled reaction between incompatible chemicals. The SOEC has no liquid electrolyte; an alkaline plant would add a KOH hazard.",
+     safeguards: "Bunded and segregated storage, eyewash, safety data sheets",
+     actions: "Chemical list and compatibility matrix in detailed engineering", severity: 3, likelihood: 2}
+  - {id: H-03, node: N2, guideword: "No flow", deviation: "Steam feed lost while current is applied",
+     causes: "HP steam supply trip, pressure-reducing station or heater failure",
+     consequences: "Steam starvation damages the cells and fuel electrode",
+     safeguards: "Low steam-flow trip of the rectifier, current ramp-down, hot standby on protective gas",
+     actions: "Define as a safety instrumented function; response time from the vendor", severity: 3, likelihood: 3}
+  - {id: H-04, node: N2, guideword: "No flow", deviation: "Protective (reducing) gas or H2 recycle lost in standby or shutdown",
+     causes: "Gas package empty, valve fails closed, recycle blower trip",
+     consequences: "Nickel fuel electrode re-oxidises above about 350 C and the cells crack (S30)",
+     safeguards: "Stored protective-gas supply, fail-safe valves, low-flow alarm",
+     actions: "Size the protective-gas inventory for a full blackout cool-down using vendor data", severity: 4, likelihood: 2}
+  - {id: H-05, node: N2, guideword: Other, deviation: "Cell or seal leak, cross-leak between the steam/H2 side and the air/O2 side",
+     causes: "Cell crack, seal ageing, thermal cycling",
+     consequences: "H2 burns inside the hot box near 750 C, local overheating, stack loss, H2 into the enclosure",
+     safeguards: "Hot box vented to a safe place, H2 analyser on the anode outlet, differential-pressure monitoring",
+     actions: "Set alarm and trip levels for H2 in the anode outlet with the vendor; site hot boxes outside confined buildings", severity: 4, likelihood: 3}
+  - {id: H-06, node: N2, guideword: "More temperature", deviation: "Stack or hot-box over-temperature",
+     causes: "Heater control failure, excess current",
+     consequences: "Seal and interconnect damage, accelerated degradation",
+     safeguards: "Independent high-high temperature trip on heaters and rectifier",
+     actions: "Separate sensor and trip loop from the control loop", severity: 3, likelihood: 2}
+  - {id: H-07, node: N2, guideword: "Less temperature", deviation: "Cool-down too fast, or steam admitted below its dew point",
+     causes: "Heater trip, steam admitted too early",
+     consequences: "Thermal shock cracks cells; liquid water on the cells",
+     safeguards: "Ramp-rate limits, minimum-temperature permissive before steam admission",
+     actions: "Put the vendor start-up and shutdown curves into the control narrative", severity: 3, likelihood: 3}
+  - {id: H-08, node: N2, guideword: "More pressure", deviation: "Over-pressure on the cathode or anode side",
+     causes: "Blocked H2 outlet (compressor trip, closed valve), blocked vent",
+     consequences: "Seal failure, cross-leak, hot-box damage",
+     safeguards: "Outlet pressure control, high-pressure trip, relief to a safe place",
+     actions: "Confirm hot-box design pressure and relief arrangement with the vendor", severity: 4, likelihood: 2}
+  - {id: H-09, node: N2, guideword: Contamination, deviation: "Air in the H2 side at start-up or at sub-atmospheric pressure",
+     causes: "Incomplete purge, leaking flanges, operation below atmospheric (compressor suction is 0.9 bar abs in Module 4)",
+     consequences: "Flammable H2/air mixture in the loop, internal explosion",
+     safeguards: "Nitrogen purge before start, O2 analyser, low-pressure trip",
+     actions: "See D-029: operate above atmospheric or add suction-vacuum protection", severity: 5, likelihood: 3}
+  - {id: H-10, node: N2, guideword: "No power", deviation: "Loss of electrical supply (renewable drop or grid trip)",
+     causes: "Wind or solar drop, grid fault",
+     consequences: "Heaters and blowers stop, hot box cools uncontrolled, repeated thermal cycles",
+     safeguards: "UPS for controls and protective-gas valves, fail-safe valve positions, hot standby",
+     actions: "Write the blackout behaviour into the control narrative; Module 6B will count the cycles", severity: 3, likelihood: 4}
+  - {id: H-11, node: N3, guideword: "More pressure", deviation: "HP steam pressure-reducing station fails open",
+     causes: "Control valve failure",
+     consequences: "Over-pressure of the downstream steam line and heater",
+     safeguards: "PSV downstream of the station, high-pressure trip",
+     actions: "HP header pressure is OPEN (10 to 40 bar scenarios); ratings and PSV sizing wait for it", severity: 4, likelihood: 2}
+  - {id: H-12, node: N3, guideword: Other, deviation: "Wet steam or condensate carry-over to the SOEC feed",
+     causes: "Steam trap failure, low superheat",
+     consequences: "Water hammer, thermal shock to the stack",
+     safeguards: "Steam traps, knock-out pot, superheat control",
+     actions: "Low-superheat alarm", severity: 3, likelihood: 3}
+  - {id: H-13, node: N3, guideword: Leak, deviation: "Steam leak or hot-surface contact",
+     causes: "Flange or gasket failure, missing insulation",
+     consequences: "Burns to personnel",
+     safeguards: "Insulation, personnel protection, routine inspection",
+     actions: "Surface-temperature survey at commissioning", severity: 3, likelihood: 3}
+  - {id: H-14, node: N4, guideword: "No flow", deviation: "Cooling water lost to the cathode-outlet cooler",
+     causes: "Pump or fan trip",
+     consequences: "Hot wet H2 reaches the compressor: suction over-temperature, condensate carry-over",
+     safeguards: "High-temperature trip on the knock-out outlet trips the compressor",
+     actions: "Cooling-water failure case in the control narrative", severity: 3, likelihood: 3}
+  - {id: H-15, node: N4, guideword: "More level", deviation: "Knock-out drum high liquid level",
+     causes: "Drain valve failure",
+     consequences: "Liquid to the compressor, mechanical damage",
+     safeguards: "LAHH trip of the compressor, drain valve",
+     actions: "Independent level switch", severity: 3, likelihood: 3}
+  - {id: H-16, node: N4, guideword: "Less level", deviation: "Knock-out drum low-low level (gas blow-by)",
+     causes: "Drain valve stuck open, level instrument fault",
+     consequences: "H2 blows into the condensate or drain system and releases at a low point or into an atmospheric tank",
+     safeguards: "LALL closes the drain valve, liquid seal on the drain, vent to a safe place",
+     actions: "Route condensate to a vented tank and check the area classification there", severity: 4, likelihood: 2}
+  - {id: H-17, node: N5, guideword: "Less pressure", deviation: "Compressor suction below atmospheric (0.9 bar abs in Module 4)",
+     causes: "Normal design condition of the 1 bar SOEC base case",
+     consequences: "Air drawn in through seals and flanges gives an H2/O2 mixture in the compressor and piping",
+     safeguards: "None beyond joint tightness in the current design",
+     actions: "D-029: choose a pressurised SOEC (D-015) or add a low-suction-pressure trip, an O2 analyser on the suction and welded joints", severity: 5, likelihood: 4}
+  - {id: H-18, node: N5, guideword: "More pressure", deviation: "Blocked discharge or closed storage inlet",
+     causes: "Valve closed, storage full",
+     consequences: "Over-pressure of the last stage, cooler and piping",
+     safeguards: "High-pressure trip, PSV per stage (blocked-outlet case sized in Module 7 for the vessel)",
+     actions: "Stage relief valves in detailed engineering", severity: 4, likelihood: 2}
+  - {id: H-19, node: N5, guideword: Leak, deviation: "Compressor seal, packing or cylinder leak into a building",
+     causes: "Wear, vibration",
+     consequences: "Flammable atmosphere in the compressor house, ignition by a hot surface or spark",
+     safeguards: "Open-air or well-ventilated shelter, H2 detection at 20 and 40 percent of LFL with ESD, Ex-rated equipment",
+     actions: "Detector layout study; ventilation sized from the leak table", severity: 4, likelihood: 3}
+  - {id: H-20, node: N5, guideword: "More temperature", deviation: "High inter-stage or discharge temperature",
+     causes: "Cooler fouling, cooling failure",
+     consequences: "Seal damage, valve failure, leak",
+     safeguards: "High-temperature alarm and trip per stage",
+     actions: "Set limits with the compressor supplier", severity: 3, likelihood: 3}
+  - {id: H-21, node: N5, guideword: Other, deviation: "Pulsation and vibration fatigue of piping",
+     causes: "Reciprocating compressor",
+     consequences: "Crack in a small-bore connection, H2 leak",
+     safeguards: "Pulsation study, supports, vibration monitoring",
+     actions: "Acoustic and mechanical study in detailed engineering", severity: 4, likelihood: 3}
+  - {id: H-22, node: N6, guideword: Contamination, deviation: "Moisture breakthrough after the dryer",
+     causes: "Regeneration failure, valve mis-position, sieve ageing",
+     consequences: "Wet H2 to storage and burner: corrosion, burner upset",
+     safeguards: "Moisture analyser on the dryer outlet, standby bed",
+     actions: "Alarm limit from the burner supplier", severity: 2, likelihood: 3}
+  - {id: H-23, node: N6, guideword: Other, deviation: "Regeneration or depressurisation gas vented to atmosphere",
+     causes: "Bed switching, purge",
+     consequences: "H2 release at the vent, ignition",
+     safeguards: "Vent to a safe place, regeneration gas recycled to the compressor suction",
+     actions: "Avoid a routine H2 vent in the design", severity: 3, likelihood: 3}
+  - {id: H-24, node: N7, guideword: "More pressure", deviation: "Storage vessel over-pressure",
+     causes: "Compressor runs with burner offtake lost, control failure",
+     consequences: "Vessel rupture",
+     safeguards: "High-high pressure trip of the compressor, PSV at design pressure (blocked-outlet area in Module 7)",
+     actions: "Fire-case relief is OPEN", severity: 5, likelihood: 2}
+  - {id: H-25, node: N7, guideword: Other, deviation: "External fire engulfing the vessel",
+     causes: "Fire at adjacent equipment",
+     consequences: "Wall heats up and loses strength; rupture is possible even with a relief valve",
+     safeguards: "Separation distance, fire protection, open-air layout",
+     actions: "Fire case and separation distances per the applicable code are OPEN (S31)", severity: 5, likelihood: 2}
+  - {id: H-26, node: N7, guideword: Other, deviation: "Fatigue and hydrogen embrittlement from cyclic pressure",
+     causes: "Buffer cycles between about 10 and 40 bar",
+     consequences: "Crack growth, leak",
+     safeguards: "Material and weld selection for H2 service, inspection plan",
+     actions: "Check the vessel code route for hydrogen service and count the cycles (S31)", severity: 4, likelihood: 2}
+  - {id: H-27, node: N7, guideword: Leak, deviation: "Large release from a nozzle, flange or valve on the vessel",
+     causes: "Gasket failure, impact",
+     consequences: "Jet fire or delayed ignition; full inventory about 190 kg per module",
+     safeguards: "Detectors, ESD valves close to the vessel, open-air siting, few flanged joints",
+     actions: "Release rates by hole size are in the Module 7 leak table", severity: 5, likelihood: 2}
+  - {id: H-28, node: N8, guideword: "Reverse flow", deviation: "Flame flash-back from the burner into the H2 line",
+     causes: "Low H2 pressure, burner upset",
+     consequences: "Explosion in the H2 line",
+     safeguards: "Non-return valve, flame arrestor, burner management system",
+     actions: "Burner supplier to specify; check the applicable furnace safety code (S31)", severity: 5, likelihood: 2}
+  - {id: H-29, node: N8, guideword: "More flow", deviation: "H2 share above the burner limit",
+     causes: "Ratio control failure",
+     consequences: "Flame instability, over-temperature in the calciner",
+     safeguards: "Ratio control with an independent limit",
+     actions: "H2 blend limit is OPEN", severity: 3, likelihood: 3}
+  - {id: H-30, node: N8, guideword: "No flow", deviation: "H2 supply lost while the calciner is firing",
+     causes: "Electrolyser trip, renewable drop",
+     consequences: "Calciner loses part of its fuel",
+     safeguards: "Automatic changeover to the backup fuel, 1.5 h storage buffer",
+     actions: "Confirm changeover time with the burner supplier", severity: 3, likelihood: 4}
+  - {id: H-31, node: N8, guideword: Contamination, deviation: "Air in the H2 line at start-up",
+     causes: "Incomplete purge",
+     consequences: "Flammable mixture at the burner header",
+     safeguards: "Nitrogen purge to an O2 target before H2 is admitted",
+     actions: "Purge procedure and analyser", severity: 4, likelihood: 3}
+  - {id: H-32, node: N9, guideword: Other, deviation: "O2-enriched stream (about 40 percent O2 at the anode outlet, an [A] value) released near combustibles",
+     causes: "Vent location, leaks",
+     consequences: "Materials burn faster, oil and grease ignite easily",
+     safeguards: "Vent to a safe place, O2-compatible materials and cleaning, no combustibles nearby",
+     actions: "Oxygen-service cleaning and materials specification", severity: 4, likelihood: 2}
+  - {id: H-33, node: N9, guideword: Contamination, deviation: "H2 in the anode outlet from a cell leak",
+     causes: "Cell crack or seal failure (see H-05)",
+     consequences: "Flammable mixture in the vent line",
+     safeguards: "H2 analyser, trip",
+     actions: "Set the limit with the vendor", severity: 4, likelihood: 3}
+  - {id: H-34, node: N10, guideword: Other, deviation: "DC ground fault or arc flash in the rectifier and stack wiring",
+     causes: "Insulation failure, moisture",
+     consequences: "Shock, fire, equipment loss",
+     safeguards: "Ground-fault detection, protection relays",
+     actions: "DC protection design and arc-flash study", severity: 5, likelihood: 2}
+  - {id: H-35, node: N10, guideword: Other, deviation: "Ignition source in a classified area",
+     causes: "Non-Ex equipment, static, hot surface",
+     consequences: "Ignition of any H2 release",
+     safeguards: "Ex equipment for gas group IIC and temperature class T1, bonding and earthing",
+     actions: "Area classification study (S31)", severity: 5, likelihood: 2}
+  - {id: H-36, node: N10, guideword: "No power", deviation: "Voltage dip or loss of supply to controls and ESD",
+     causes: "Grid event",
+     consequences: "Loss of monitoring and protection",
+     safeguards: "UPS, fail-safe ESD logic",
+     actions: "Define the fail-safe state of every valve", severity: 4, likelihood: 3}
+  - {id: H-37, node: N11, guideword: Leak, deviation: "Nitrogen or forming-gas release in an enclosed space",
+     causes: "Leak at the package or purge vent",
+     consequences: "Asphyxiation (oxygen-deficient below 19.5 vol%, S32)",
+     safeguards: "O2-depletion monitors, ventilation, entry procedure",
+     actions: "Classify the protective-gas mixture (flammable or not) with the supplier", severity: 4, likelihood: 2}

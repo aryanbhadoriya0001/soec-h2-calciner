@@ -50,10 +50,11 @@ constants:
   molar_mass_h2: {value: 2.016, unit: g/mol}
   molar_mass_h2o: {value: 18.015, unit: g/mol}
 
-emission_factors:   # IPCC defaults - VERIFY before use
-  hfo: {value: 77.4, unit: kgCO2/GJ, tag: L}
-  natural_gas: {value: 56.1, unit: kgCO2/GJ, tag: L}
-  grey_h2_smr: {value: 10.3, unit: kgCO2e/kg_H2, tag: L, source: S2}
+emission_factors:   # IPCC 2006 GL defaults, kgCO2 per GJ net calorific value; checked 2026-12-15 against the EU Reg. 2018/2066 Annex VI table that reproduces them (S25)
+  hfo: {value: 77.4, unit: kgCO2/GJ, tag: L, source: S25}
+  natural_gas: {value: 56.1, unit: kgCO2/GJ, tag: L, source: S25}
+  coal_bituminous: {value: 94.6, unit: kgCO2/GJ, tag: L, source: S25, note: "other bituminous coal; added in Module 7 for the steam-source check"}
+  grey_h2_smr: {value: 10.3, unit: kgCO2e/kg_H2, tag: L, source: S2, range: [10, 12], range_source: S26, note: "S2 quotes Sadeghi 2020: 10.28 for SMR. IEA GHR 2024 gives 10-12 for unabated natural gas. Base is the low end, so the green advantage is not overstated."}
 
 # ---- Module 5 (economics). CONCEPTUAL, class 5 estimate (about -50 % / +100 %). Money in real (constant) terms, pre-tax, no subsidy. ----
 # Sourced [L] values come from the DOE Hydrogen Shot assessment (S18). Everything else is [A] and needs vendor quotes or site data.
@@ -190,3 +191,53 @@ sensitivity:
     electricity_price_inr_per_kwh: {value: 3.0, tag: A}
     steam_price_inr_per_gj: {value: 0, tag: A, note: "free waste-heat steam"}
 
+
+# ---- Module 7 (carbon footprint). Boundary follows the Green Hydrogen Standard for India: well-to-gate = water treatment, electrolysis,
+# gas purification, drying and compression; generation of the renewable electricity and capital goods are outside it (S22, S23). ----
+carbon:
+  threshold_kgco2e_per_kg: {value: 2.0, unit: kgCO2e/kg_H2, tag: L, source: S22, note: "non-biogenic GHG, average over the last 12 months. Notification PDF itself not yet read; wording confirmed in several secondary reports and in the MNRE draft methodology (S23)."}
+  grid_ef_kgco2_per_kwh: {value: 0.71, unit: kgCO2/kWh, tag: L, source: S23, note: "All-India weighted-average CEA factor as quoted in the MNRE draft methodology Annexure B footnote 2; the latest CEA database was not read"}
+  td_loss_fraction: {value: 0.0, tag: O, note: "the draft methodology divides grid emissions by (1 - T&D loss) but gives no number; 0 makes every grid-supplied result a LOWER bound"}
+  renewable_fraction: {value: 1.0, tag: A, scenarios: [1.0, 0.95, 0.9, 0.8, 0.5, 0.0], note: "share of the electricity from dedicated renewable supply (EF 0 inside the standard boundary); the rest is grid. Module 6B will set this from an hourly profile."}
+  heat_source_base: {value: natural_gas_boiler, tag: O, note: "how the refinery makes the HP steam the SOEC takes is OPEN; all sources are shown side by side"}
+  heat_sources:
+    waste_heat: {fuel: none, boiler_efficiency: 1.0, tag: A, note: "genuine waste heat carries no emissions (draft methodology clause 11.9)"}
+    natural_gas_boiler: {fuel: natural_gas, boiler_efficiency: 0.90, tag: A, note: "replacement fuel burned to make the steam taken by the SOEC"}
+    hfo_boiler: {fuel: hfo, boiler_efficiency: 0.88, tag: A}
+    coal_boiler: {fuel: coal_bituminous, boiler_efficiency: 0.85, tag: A}
+  water_ef_kgco2e_per_m3: {value: 0.0, tag: O, upper_bound_check: 1.0, note: "offsite water drawal and treatment: MNRE guidelines notified June 2026 (S24) not yet read. 1.0 kgCO2e/m3 is an [A] upper bound used only to show the term is small."}
+  scale_target_t_per_year: {value: 22000, unit: t/year, tag: A, note: "22 kt/y scale-up case from decision D-011"}
+
+# ---- Module 7 (safety). Conceptual and parametric. Not a consequence study, not a SIL study, not a HAZOP by a team. ----
+safety:
+  h2:
+    lfl_vol_pct: {value: 4.0, unit: "vol% in air", tag: L, source: S27}
+    ufl_vol_pct: {value: 75.0, unit: "vol% in air", tag: L, source: S27}
+    detonation_lower_vol_pct: {value: 13.0, unit: "vol% in air", tag: L, source: S28}
+    detonation_upper_vol_pct: {value: 65.0, unit: "vol% in air", tag: L, source: S28}
+    min_ignition_energy_mj: {value: 0.017, unit: mJ, tag: L, source: S27, note: "0.017 to 0.02 mJ depending on source"}
+    autoignition_c: {value: 585, unit: degC, tag: L, source: S27}
+  o2:
+    enriched_vol_pct: {value: 22.0, unit: "vol%", tag: L, source: S32, note: "OSHA 29 CFR 1915.11; CGA and others use 23.5"}
+    deficient_vol_pct: {value: 19.5, unit: "vol%", tag: L, source: S32}
+  leak:
+    ambient_temp_c: {value: 35, tag: A}
+    discharge_coefficient: {value: 0.62, tag: A, note: "sharp-edged small hole; verify"}
+    hole_diameters_mm: {value: [1, 3, 10], tag: A, note: "representative hole sizes for a parametric table, not a leak-frequency study"}
+    isolation_time_s: {value: 10, tag: A, note: "detection plus valve closure"}
+    dilution_target_fraction_of_lfl: {value: 0.25, tag: A, note: "design target for dilution ventilation; verify against the applicable code"}
+  relief:
+    overpressure_fraction: {value: 0.10, tag: A, note: "allowable accumulation above set pressure, non-fire case; verify"}
+    kd: {value: 0.975, tag: A, note: "typical gas coefficient; the certified value is valve-specific"}
+    load_margin: {value: 0.20, tag: A, note: "relief load = gross H2 flow x (1 + margin)"}
+    smallest_standard_orifice_mm2: {value: 71, tag: A, note: "API 526 orifice D, 0.110 in2; verify"}
+  crossover:
+    pem_alarm_fraction_of_lfl: {value: 0.25, tag: A}
+    pem_trip_fraction_of_lfl: {value: 0.50, tag: A}
+    load_points: {value: [0.1, 0.2, 0.3, 0.5, 0.75, 1.0], tag: A}
+  inventory:
+    seveso_lower_tier_t: {value: 5, unit: t, tag: L, source: S29}
+    seveso_upper_tier_t: {value: 50, unit: t, tag: L, source: S29}
+  hazop:
+    risk_high_from: {value: 15, tag: A, note: "severity x likelihood, 1-5 each; provisional single-engineer scores"}
+    risk_medium_from: {value: 8, tag: A}

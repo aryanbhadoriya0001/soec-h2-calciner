@@ -1,0 +1,25 @@
+technology,renewable_fraction,total_kgco2e_per_kg,compliant
+"SOEC, HP steam 10 bar",1.0,1.5983032691355215,True
+"SOEC, HP steam 10 bar",0.95,3.0897192400389017,False
+"SOEC, HP steam 10 bar",0.9,4.5811352109422785,False
+"SOEC, HP steam 10 bar",0.8,7.563967152749036,False
+"SOEC, HP steam 10 bar",0.5,16.51246297816931,False
+"SOEC, HP steam 10 bar",0.0,31.4266226872031,False
+"SOEC, electric boiler",1.0,0.0,True
+"SOEC, electric boiler",0.95,1.7468210288550499,True
+"SOEC, electric boiler",0.9,3.4936420577100957,False
+"SOEC, electric boiler",0.8,6.9872841154201915,False
+"SOEC, electric boiler",0.5,17.468210288550484,False
+"SOEC, electric boiler",0.0,34.93642057710097,False
+PEM,1.0,0.0,True
+PEM,0.95,2.07388384836147,False
+PEM,0.9,4.147767696722934,False
+PEM,0.8,8.295535393445869,False
+PEM,0.5,20.73883848361468,False
+PEM,0.0,41.47767696722936,False
+Alkaline,1.0,0.0,True
+Alkaline,0.95,1.892127465628459,True
+Alkaline,0.9,3.7842549312569136,False
+Alkaline,0.8,7.568509862513827,False
+Alkaline,0.5,18.921274656284574,False
+Alkaline,0.0,37.84254931256915,False
