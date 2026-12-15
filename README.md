@@ -1,7 +1,7 @@
 # Steam-Integrated Green Hydrogen for Alumina Calcination
 ### Pilot-scale (2 TPD) SOEC design, modular scale-up, and a three-technology comparison (SOEC / PEM / alkaline)
 
-> Status: **Modules 1-4 done (BoD, electrolyzer model, balances, sizing and flowsheet), Rev A, draft for review**. Conceptual design only.
+> Status: **Modules 1-6 done (BoD, electrolyzer model, balances, sizing and flowsheet, economics, sensitivity), Rev A, draft for review**. Conceptual design only.
 > Not construction-ready. Public data and generic assumptions only; no plant-specific or confidential data.
 
 ## Problem

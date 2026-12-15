@@ -21,6 +21,10 @@
 | D-018 | 2026-12-12 | Compression, storage vessel and other BOP added outside the DOE system boundary as [A] placeholders; installation 1.4, engineering 15 %, contingency 20 % | Single lumped factor | Draft |
 | D-019 | 2026-12-12 | Base prices [A]/[O]: electricity 4 INR/kWh, steam 800 INR/GJ, water 40 INR/m3, discount 10 % real, 85 INR/USD, O&M 3 %, 6 staff | Press solar-only tariff 2.5-3 INR/kWh as base (excludes firming) | Draft, need user approval |
 | D-020 | 2026-12-12 | Finding: at DOE status CAPEX the SOEC is the most expensive per kg (705 vs 369 INR/kg alkaline); break-even about 500 USD/kW | Claim an SOEC cost advantage from efficiency alone | Draft |
+| D-021 | 2026-12-15 | Audit of Modules 1-5: added Rio PEM validation test (weak, one-sided), config-vs-code constant test, numeric-string guard, construction-year and hours guards; removed 2 unused config keys | Leave as is | Done |
+| D-022 | 2026-12-15 | Sensitivity by one-at-a-time tornado; capacity factor and annual hours treated as one lever; ranges [A] in config | Monte Carlo (no sourced distributions yet) | Draft |
+| D-023 | 2026-12-15 | Finding: SOEC LCOH is capital-driven (hours, installation, CAPEX, financing), alkaline is energy-driven (electricity first); full reduction path leaves SOEC 310 vs alkaline 282 INR/kg | Claim SOEC wins on cost from efficiency | Draft |
+| D-024 | 2026-12-15 | Open: couple operating hours to electricity price with an hourly renewable profile (Module 6B); flowsheet steam header is hard-coded at 10 bar | Ignore coupling | Open |
 
 ## Open items
 HP steam pressure/temperature (Module 3: 10 bar looks enough, confirm); burner delivery pressure and H2 blend limit; stack life and degradation (sourced);

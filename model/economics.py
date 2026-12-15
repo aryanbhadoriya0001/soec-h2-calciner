@@ -103,6 +103,8 @@ def lcoh(case, r4, cfg, capex_multiplier=1.0, electricity_price=None, discount_r
     Stack replacement = event cost in the years from replacement_years().
     Stack-related electricity = system AC - auxiliaries - electric-heat share (degradation applies only to the stack part)."""
     tech = TECH_KEYS[case["technology"]]
+    if val(cfg, "economics.construction_years") != 1:
+        raise NotImplementedError("only single-year construction (all CAPEX at t = 0) is modelled")
     cx = capex(case, r4, cfg)
     cx_total = cx["total_capex"] * capex_multiplier
     repl_cost = cx["stack_replacement_cost"] * capex_multiplier
@@ -112,6 +114,8 @@ def lcoh(case, r4, cfg, capex_multiplier=1.0, electricity_price=None, discount_r
     for name, x in (("discount rate", r), ("electricity price", p_el)):
         _check_positive(name, x)
     hours = val(cfg, "plant.full_load_hours")
+    if not 0 < hours <= 8760:
+        raise ValueError(f"full-load hours must be in (0, 8760], got {hours}")
     net_kg_h = r4["net_kg_s"] * 3600.0
     kg_year = net_kg_h * hours
     e_total = case["system_ac_kwh_kg"] + case["compression_kwh_kg"]

@@ -18,7 +18,7 @@ technology:
   soec_stack_temperature: {value: 750, unit: degC, tag: L, range: [700, 800], source: S10}
   alkaline_temperature: {value: 80, unit: degC, tag: L}
   pem_temperature: {value: 70, unit: degC, tag: R, source: S3}
-  pem_validation_case: {rated_power: 2.5e6, unit: W, tag: L, source: S8, note: "Rio Tinto Yarwun"}
+  pem_validation_case: {rated_power: 2500000, unit: W, tag: L, source: S8, note: "Rio Tinto Yarwun"}
 
 heat_and_steam:
   source: refinery_hp_steam
@@ -116,7 +116,6 @@ sizing:
     compressor_power: {value: 0.10, tag: A}
     vessel_volume: {value: 0.10, tag: A}
     electrical: {value: 0.10, tag: A}
-    pump_blower_power: {value: 0.10, tag: A}
   stack_layout:
     cell_active_area_cm2: {value: 300, tag: A, note: "vendor-dependent"}
     cells_per_stack: {value: 100, tag: A}
@@ -156,7 +155,6 @@ sizing:
     edi_kwh_per_m3: {value: 0.5, tag: A}
     demin_tank_hours: {value: 4, tag: A}
     pump_efficiency: {value: 0.65, tag: A}
-    steam_generator_pressure_bar: {value: 1.5, tag: A}
   utilities:
     cooling_water_delta_t_k: {value: 10, tag: A}
     cooling_water_pump_dp_bar: {value: 2.0, tag: A}
@@ -169,3 +167,26 @@ sizing:
     velocity_hot_gas_m_s: {value: 25, tag: A}
     velocity_liquid_m_s: {value: 1.5, tag: A}
     velocity_steam_m_s: {value: 30, tag: A}
+
+# ---- Module 6 (sensitivity). Ranges are [A]: judgement, not data. Each lever is varied alone (low and high), all else at base. ----
+sensitivity:
+  electricity_price_inr_per_kwh: {low: 2.5, high: 6.0, tag: A, note: "2.5 = bottom of press-quoted solar-only tariff (S19); 6 = firmed or grid-backed supply"}
+  sec_multiplier: {low: 0.95, high: 1.10, tag: A, note: "system energy per kg (electricity incl. compression); also rescales rated kW and CAPEX"}
+  electrolyser_capex_multiplier: {low: 0.7, high: 1.3, tag: A, note: "on the DOE uninstalled system USD/kW of the technology"}
+  stack_life_multiplier: {low: 2.0, high: 0.5, tag: A, note: "low LCOH side = longer life"}
+  discount_rate_real: {low: 0.06, high: 0.14, tag: A}
+  full_load_hours: {low: 8000, high: 3000, tag: A, note: "config plant.full_load_hours sensitivity range; capacity factor = hours / 8760"}
+  steam_price_inr_per_gj: {low: 0, high: 1600, tag: O, note: "SOEC with HP steam only"}
+  installation_factor: {low: 1.2, high: 2.0, tag: A}
+  om_fraction_of_capex: {low: 0.02, high: 0.05, tag: A}
+  hours_sweep: {value: [2000, 3000, 4000, 5000, 6000, 7000, 8000, 8760], tag: A}
+  map_soec_capex_usd_per_kw: {value: [500, 950, 1500, 2000, 2500], tag: L, source: S18, note: "500 = DOE interim target, 950 = DOE GW-scale design analysis, 2500 = DOE status"}
+  map_electricity_price: {value: [2.5, 3.0, 4.0, 5.0, 6.0], tag: A}
+  # levers applied cumulatively for the SOEC reduction path; order matters and is a choice, not a result
+  reduction_path:
+    soec_capex_usd_per_kw: {value: 950, tag: L, source: S18}
+    soec_stack_life_h: {value: 40000, tag: L, source: S18, note: "DOE interim target"}
+    full_load_hours: {value: 8000, tag: A}
+    electricity_price_inr_per_kwh: {value: 3.0, tag: A}
+    steam_price_inr_per_gj: {value: 0, tag: A, note: "free waste-heat steam"}
+
