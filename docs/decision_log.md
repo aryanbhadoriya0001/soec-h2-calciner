@@ -16,7 +16,12 @@
 | D-013 | 2026-12-12 | Keep auxiliary assumptions 3.2 / 3.0 / 3.0 kWh/kg for all three until all are built up bottom-up; SOEC bottom-up gives 0.39 (incomplete) | Use 0.39 for SOEC only (biases comparison) | Draft |
 | D-014 | 2026-12-12 | Comparison basis now includes compression to storage pressure; headline storage 40 bar, burner 10 bar (both OPEN) | Compare at stack outlet pressure (hides compression) | Draft |
 | D-015 | 2026-12-12 | Evaluate a pressurised SOEC option (Module 4B) before fixing the 1 bar base case | Fix 1 bar permanently | Open |
+| D-016 | 2026-12-12 | Full-load hours (6,000) already include availability; no second 0.95 factor. Annual H2 = 83.3 kg/h x 6,000 h = 500 t | Multiply by 0.95 (double counts) | Draft |
+| D-017 | 2026-12-12 | CAPEX base = DOE Hydrogen Shot Table 2 status values (USD/kW uninstalled): SOEC 2,500, PEM 1,000, alkaline 500; stack replacement uses DOE stack cost, life and degradation | Invented vendor prices; fractions of one reference | Draft |
+| D-018 | 2026-12-12 | Compression, storage vessel and other BOP added outside the DOE system boundary as [A] placeholders; installation 1.4, engineering 15 %, contingency 20 % | Single lumped factor | Draft |
+| D-019 | 2026-12-12 | Base prices [A]/[O]: electricity 4 INR/kWh, steam 800 INR/GJ, water 40 INR/m3, discount 10 % real, 85 INR/USD, O&M 3 %, 6 staff | Press solar-only tariff 2.5-3 INR/kWh as base (excludes firming) | Draft, need user approval |
+| D-020 | 2026-12-12 | Finding: at DOE status CAPEX the SOEC is the most expensive per kg (705 vs 369 INR/kg alkaline); break-even about 500 USD/kW | Claim an SOEC cost advantage from efficiency alone | Draft |
 
 ## Open items
 HP steam pressure/temperature (Module 3: 10 bar looks enough, confirm); burner delivery pressure and H2 blend limit; stack life and degradation (sourced);
-CAPEX and prices (sourced); discount rate; electricity price; renewable profile data.
+Confirm DOE numbers against the PDF; electricity price, discount rate, steam value, FX (D-019); renewable profile data; HFO/gas price for the fuel comparison; vendor quotes for SOEC, compressor, vessel.
