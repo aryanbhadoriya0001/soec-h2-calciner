@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soec-h2-calciner"
+version = "0.7.0"
+description = "Conceptual design and techno-economic model of a steam-integrated SOEC green hydrogen module for an alumina calciner (PEM and alkaline comparisons)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pandas", "matplotlib", "pint", "pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+soec-run = "model.run_all:main"
+soec-audit = "model.audit:main"
+
+[tool.setuptools]
+packages = ["model", "flowsheet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

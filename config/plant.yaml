@@ -16,7 +16,7 @@ technology:
   main: soec
   cases: [soec, pem, alkaline]
   soec_stack_temperature: {value: 750, unit: degC, tag: L, range: [700, 800], source: S10}
-  alkaline_temperature: {value: 80, unit: degC, tag: L}
+  alkaline_temperature: {value: 80, unit: degC, tag: A, note: "typical pressurised alkaline operating temperature; no citation yet. Was tagged L without a source; downgraded by the Module 8 audit (D-031)"}
   pem_temperature: {value: 70, unit: degC, tag: R, source: S3}
   pem_validation_case: {rated_power: 2500000, unit: W, tag: L, source: S8, note: "Rio Tinto Yarwun"}
 
@@ -78,7 +78,7 @@ economics:
   other_bop_fraction: {value: 0.10, tag: A, note: "water treatment, cooling, civil, piping outside the DOE system boundary; fraction of electrolyser system"}
   compressor_usd_per_kw_shaft: {value: 3000, tag: A, note: "H2 reciprocating compressor placeholder, NOT a quote"}
   storage_usd_per_kg_steel: {value: 5, tag: A, note: "fabricated pressure vessel placeholder, NOT a quote"}
-  steel_density_kg_m3: {value: 7850, tag: L}
+  steel_density_kg_m3: {value: 7850, tag: A, note: "textbook carbon-steel density; no citation yet. Downgraded from L by the Module 8 audit (D-031)"}
   vessel_head_mass_factor: {value: 1.15, tag: A, note: "adds dished heads and nozzles to the shell mass"}
   om_fraction_of_capex: {value: 0.03, tag: A, note: "maintenance, insurance, consumables per year, excluding stack replacement"}
   operators: {value: 6, tag: A, note: "full-time staff for one module"}
@@ -141,11 +141,11 @@ sizing:
     isentropic_efficiency: {value: 0.75, tag: A}
     max_stage_ratio: {value: 3.5, tag: A}
     intercooler_outlet_c: {value: 40, tag: A}
-    gamma_h2: {value: 1.41, tag: L, note: "cp/cv of H2 near 300 K"}
+    gamma_h2: {value: 1.41, tag: A, note: "cp/cv of H2 near 300 K; check against NIST WebBook (S12). Downgraded from L by the Module 8 audit (D-031)"}
     motor_efficiency: {value: 0.95, tag: A}
   storage:
-    abel_noble_b_m3_mol: {value: 15.84e-6, tag: L, note: "Abel-Noble covolume for H2; verify"}
-    allowable_stress_mpa: {value: 138, tag: L, note: "SA-516-70 near 100 C; ASME II-D; verify and check H2 service"}
+    abel_noble_b_m3_mol: {value: 15.84e-6, tag: L, source: S17, note: "Abel-Noble covolume for H2; verify"}
+    allowable_stress_mpa: {value: 138, tag: L, source: S17, note: "SA-516-70 near 100 C; ASME II-D; verify and check H2 service"}
     joint_efficiency: {value: 0.85, tag: A}
     corrosion_allowance_mm: {value: 1.5, tag: A}
     design_pressure_factor: {value: 1.10, tag: A}

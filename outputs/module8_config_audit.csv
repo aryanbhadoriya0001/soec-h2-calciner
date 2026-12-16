@@ -1,0 +1,28 @@
+severity,rule,parameter,detail
+info,R3,heat_and_steam.hp_header_pressure,OPEN: 
+info,R3,product.delivery_pressure,OPEN: set by burner OEM
+warning,R1,constants.faraday,no tag (physical constant)
+warning,R1,constants.lhv_h2,no tag (physical constant)
+warning,R1,constants.hhv_h2,no tag (physical constant)
+warning,R1,constants.molar_mass_h2,no tag (physical constant)
+warning,R1,constants.molar_mass_h2o,no tag (physical constant)
+info,R3,economics.steam_price_inr_per_gj,"OPEN: refinery HP steam value; site-specific, OPEN. Set to 0 for free waste heat."
+info,R3,balances.hp_header_scenarios_bar,OPEN: HP steam header pressure is OPEN; scenarios only
+info,R3,sizing.burner_pressure_scenarios_bar,OPEN: set by burner OEM; headline case is the middle value
+info,R3,carbon.td_loss_fraction,OPEN: the draft methodology divides grid emissions by (1 - T&D loss) but gives no number; 0 make
+info,R3,carbon.heat_source_base,OPEN: how the refinery makes the HP steam the SOEC takes is OPEN; all sources are shown side by 
+info,R3,carbon.water_ef_kgco2e_per_m3,OPEN: offsite water drawal and treatment: MNRE guidelines notified June 2026 (S24) not yet read.
+info,R5,S1,reference not used by config or code
+info,R5,S4,reference not used by config or code
+info,R5,S5,reference not used by config or code
+info,R5,S6,reference not used by config or code
+info,R5,S7,reference not used by config or code
+info,R5,S8,reference not used by config or code
+info,R5,S12,reference not used by config or code
+info,R5,S13,reference not used by config or code
+info,R5,S14,reference not used by config or code
+info,R5,S15,reference not used by config or code
+info,R5,S16,reference not used by config or code
+info,R5,S24,reference not used by config or code
+info,R5,S30,reference not used by config or code
+info,R5,S31,reference not used by config or code

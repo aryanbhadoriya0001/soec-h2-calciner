@@ -1,7 +1,7 @@
 # Steam-Integrated Green Hydrogen for Alumina Calcination
 ### Pilot-scale (2 TPD) SOEC design, modular scale-up, and a three-technology comparison (SOEC / PEM / alkaline)
 
-> Status: **Modules 1-7 done (BoD, electrolyzer model, balances, sizing and flowsheet, economics, sensitivity, carbon and safety), Rev A, draft for review**. Conceptual design only.
+> Status: **Modules 1-8 done (BoD, electrolyzer model, balances, sizing and flowsheet, economics, sensitivity, carbon and safety, package and audit), Rev A, draft for review**. Conceptual design only.
 > Not construction-ready. Public data and generic assumptions only; no plant-specific or confidential data.
 
 ## Problem
@@ -45,9 +45,13 @@ SOEC reported with refinery steam and with an electric boiler.
 Module 1 BoD -> 2 Electrolyzer model -> 3 Balances -> 4 Sizing and flowsheet -> 5 Economics ->
 6 Sensitivity -> 7 Safety and carbon -> 8 Python package -> 9 Report and summary.
 
-## Install (once code exists)
+## Install and run
 ```
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pytest
+pip install -e .[dev]        # or: pip install -r requirements.txt
+python -m model.run_all      # audit + Modules 3, 5, 6, 7 + tests; hashes outputs in outputs/MANIFEST.csv
+pytest                       # tests only
+python -m model.audit        # checks config/plant.yaml against the data-integrity rules
 ```
+Every number comes from `config/plant.yaml` (tag C confirmed, L literature, A assumption, R reference pack, O open; source ids in `docs/references.md`).
+Run from a checkout of the repository: the config path is resolved relative to the code.

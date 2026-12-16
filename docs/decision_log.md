@@ -33,6 +33,10 @@
 | D-029 | 2026-12-15 | Finding: Module 4 compressor suction is 0.9 bar(a), below atmospheric, so air can enter the H2 side (HAZOP H-09, H-17, scored high). Fix by a pressurised SOEC (D-015) or add a low-suction trip, O2 analyser and welded joints | Ignore | Open, needs decision |
 | D-030 | 2026-12-15 | Project paper S2 Table 8 labels the 13 to 65 vol% range "combustion limit" (it is the detonation range) and writes MIE in "MJ" (should be mJ); the project uses 4 to 75 flammable, 13 to 65 detonation, 0.017 mJ | Copy S2 | Done |
 
+| D-031 | 2026-12-16 | Config audit (model/audit.py) enforces the data-integrity rules: tag on every parameter, source id on every [L]/[R], every id exists in references.md. First run found 5 [L] values without a source: two now cite S17, three downgraded to [A] (alkaline temperature 80 C, steel density 7850, H2 gamma 1.41) until a citation is checked | Leave the L tags | Done |
+| D-032 | 2026-12-16 | Reproducibility: `python -m model.run_all` runs audit, Modules 3, 5, 6, 7 and the tests in fresh processes and hashes every output CSV in outputs/MANIFEST.csv; two runs give identical hashes | Hand-run scripts | Done |
+| D-033 | 2026-12-16 | Packaging: pyproject.toml (pip install -e .), commands soec-run and soec-audit; unused pyomo and highspy removed from requirements. No CI workflow yet (pushing workflow files needs extra GitHub permission) | Keep unused dependencies | Done |
+
 ## Open items
 HP steam pressure/temperature (Module 3: 10 bar looks enough, confirm); burner delivery pressure and H2 blend limit; stack life and degradation (sourced);
 Confirm DOE numbers against the PDF; electricity price, discount rate, steam value, FX (D-019); renewable profile data; HFO/gas price for the fuel comparison; vendor quotes for SOEC, compressor, vessel.
