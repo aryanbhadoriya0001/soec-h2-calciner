@@ -1,0 +1,23 @@
+digraph PID {
+  rankdir=TB; fontname="Helvetica"; labelloc=t; fontsize=16; nodesep=0.35; ranksep=0.55;
+  label="CONCEPTUAL P&ID, one 2 TPD SOEC module (Rev A). NOT FOR CONSTRUCTION. Instruments and trips are proposals from the preliminary HAZOP.";
+  node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#eef3fb", color="#33507a"];
+  edge [fontname="Helvetica", fontsize=8, color="#33507a"];
+  subgraph cluster_in { label="Utilities in"; style=dashed; color="#999999";
+    RAW [label="Raw water", shape=plaintext, style=""]; HP [label="HP steam 10 bar (OPEN)\nPRDS-101", fillcolor="#fdeee3", color="#b3541e"]; PWR [label="Renewable power\n+ rectifier RC-101", fillcolor="#fff7d6", color="#9a7b00"]; N2 [label="N2 / protective gas\npackage (95/5 N2/H2)", fillcolor="#e9f6ee", color="#2c7a4b"]; }
+  W101 [label="W-101\nRO + EDI"]; TK101 [label="TK-101\nDemin tank"]; E101 [label="E-101\nSteam heater", fillcolor="#fdeee3", color="#b3541e"]; E102 [label="E-102\nRecuperators"]; H101 [label="H-101\nTrim heater"];
+  R101 [label="R-101\nSOEC hot boxes\n(10 x, ~750 C)", fillcolor="#dfe9fa", penwidth=2];
+  E103 [label="E-103\nCathode cooler"]; V101 [label="V-101\nKO drum"]; K101 [label="K-101\nH2 recycle blower"]; K102 [label="K-102\nSweep-air blower"];
+  C101 [label="C-101\n4-stage H2 compressor"]; D101 [label="D-101\nTSA dryer"]; TK102 [label="TK-102\nH2 storage 40 bar\n61 m3", penwidth=2]; BUR [label="To calciner burner\n10 bar (OPEN)\nBMS, NRV, flame arrestor", fillcolor="#f3e6f7", color="#6a2c7a"]; VENT [label="Safe vent\n(O2-enriched air)", shape=plaintext, style=""];
+  RAW -> W101 -> TK101 -> E101; HP -> E101 [color="#b3541e"]; E101 -> E102 -> H101 -> R101 [label="steam + H2 recycle"];
+  PWR -> R101 [color="#9a7b00", label="DC"]; N2 -> R101 [color="#2c7a4b", label="safe-mode gas"];
+  K102 -> R101 [label="sweep air"]; R101 -> VENT [label="anode out"];
+  R101 -> E102 [label="H2 + steam (hot)"]; E102 -> E103 -> V101; V101 -> K101 [label="recycle"]; K101 -> E101 [style=dashed];
+  V101 -> C101 [label="wet H2 0.9 bar(a)\nD-029: sub-atmospheric"]; C101 -> D101 -> TK102 -> BUR;
+  node [shape=ellipse, style=filled, fillcolor="#ffffff", color="#444444", fontsize=8, width=0.5, height=0.35];
+  edge [style=dashed, color="#c0392b"];
+  FT1 [label="FT/FSL\nsteam"]; TT1 [label="TT/TSHH\nhot box"]; PT1 [label="PT/PSHH\nanode + cathode"]; AT1 [label="AT H2\nanode out"]; AT2 [label="AT O2\ncompr. suction"]; LT1 [label="LT LAHH/LALL\nKO drum"]; PT2 [label="PT PALL\nsuction"]; PT3 [label="PT PSHH\nstorage"]; PSV1 [label="PSV\nstorage"]; QT1 [label="QT moisture\ndryer out"]; GD [label="H2 detectors\n20/40 % LFL"]; ESD [label="ESD logic\n(SIF)", fillcolor="#fde2e0", color="#c0392b"];
+  E101 -> FT1 [arrowhead=none]; R101 -> TT1 [arrowhead=none]; R101 -> PT1 [arrowhead=none]; R101 -> AT1 [arrowhead=none]; V101 -> LT1 [arrowhead=none]; C101 -> PT2 [arrowhead=none]; C101 -> AT2 [arrowhead=none]; TK102 -> PT3 [arrowhead=none]; TK102 -> PSV1 [arrowhead=none]; D101 -> QT1 [arrowhead=none]; C101 -> GD [arrowhead=none];
+  FT1 -> ESD; TT1 -> ESD; PT1 -> ESD; AT1 -> ESD; LT1 -> ESD; PT2 -> ESD; AT2 -> ESD; PT3 -> ESD; GD -> ESD;
+  ESD -> PWR [label="ramp down, trip rectifier"]; ESD -> C101 [label="trip"]; ESD -> N2 [label="open safe-mode gas"];
+}

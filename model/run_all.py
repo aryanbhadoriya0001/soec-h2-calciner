@@ -16,6 +16,7 @@ STEPS = [
     ("module 3 balances", [sys.executable, "scripts/run_module3.py"]),
     ("module 5 economics", [sys.executable, "scripts/run_module5.py"]),
     ("module 6 sensitivity", [sys.executable, "scripts/run_module6.py"]),
+    ("module 6b hourly dispatch", [sys.executable, "scripts/run_module6b.py"]),
     ("module 7 carbon and safety", [sys.executable, "scripts/run_module7.py"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
 ]

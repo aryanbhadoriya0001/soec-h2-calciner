@@ -1,8 +1,11 @@
 # Steam-Integrated Green Hydrogen for Alumina Calcination
 ### Pilot-scale (2 TPD) SOEC design, modular scale-up, and a three-technology comparison (SOEC / PEM / alkaline)
 
-> Status: **Modules 1-8 done (BoD, electrolyzer model, balances, sizing and flowsheet, economics, sensitivity, carbon and safety, package and audit), Rev A, draft for review**. Conceptual design only.
+> Status: **All modules done (1 BoD, 2 electrolyzer model, 3 balances, 4 sizing and flowsheet, 5 economics, 6 sensitivity, 6B hourly dispatch on a SYNTHETIC profile, 7 carbon and safety, 8 package and audit, 9 report and summary), Rev A, draft for review**. Conceptual design only.
 > Not construction-ready. Public data and generic assumptions only; no plant-specific or confidential data.
+
+## Start here
+`docs/report/Report_SOEC_H2_Calciner.pdf` (report), `docs/report/Summary_5_slides.pptx` (summary), `docs/decision_log.md`, `docs/references.md`. Limits: conceptual design, calibrated (not measured) cell curves, synthetic renewable profile, one-engineer HAZOP.
 
 ## Problem
 Calcination is the largest fuel user in alumina refining. Indian gas suspension calciners (GSC) have
@@ -43,7 +46,7 @@ SOEC reported with refinery steam and with an electric boiler.
 
 ## Roadmap
 Module 1 BoD -> 2 Electrolyzer model -> 3 Balances -> 4 Sizing and flowsheet -> 5 Economics ->
-6 Sensitivity -> 7 Safety and carbon -> 8 Python package -> 9 Report and summary.
+6 Sensitivity -> 6B Hourly dispatch -> 7 Safety and carbon -> 8 Python package -> 9 Report and summary (all done; see `docs/report/`).
 
 ## Install and run
 ```

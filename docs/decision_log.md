@@ -37,6 +37,12 @@
 | D-032 | 2026-12-16 | Reproducibility: `python -m model.run_all` runs audit, Modules 3, 5, 6, 7 and the tests in fresh processes and hashes every output CSV in outputs/MANIFEST.csv; two runs give identical hashes | Hand-run scripts | Done |
 | D-033 | 2026-12-16 | Packaging: pyproject.toml (pip install -e .), commands soec-run and soec-audit; unused pyomo and highspy removed from requirements. No CI workflow yet (pushing workflow files needs extra GitHub permission) | Keep unused dependencies | Done |
 
+| D-034 | 2026-12-16 | Module 6B uses a SYNTHETIC hourly solar+wind profile (fixed seed, [A] parameters) because no public hourly data could be loaded; every output says SYNTHETIC; CSV loader ready for real data | Present synthetic hours as site results | Open until real data |
+| D-035 | 2026-12-16 | Finding (synthetic): grid-held minimum load adds hours but gives 7 to 19 kgCO2e/kg for the gas-steam SOEC; hot standby must not come from the grid if the 2 kg limit is to hold | Grid backup for hot standby | Draft |
+| D-036 | 2026-12-16 | 6B LCOH excludes the cost of oversized renewables and curtailment (base power price kept); stated as a limit | Hide the limit | Draft |
+
+| D-037 | 2026-12-16 | Module 9 deliverables: 11-page report (PDF/DOCX), 5-slide summary, conceptual P&ID, LinkedIn draft; all stated as conceptual, drafts for review | Claim construction-ready drawings | Draft |
+
 ## Open items
 HP steam pressure/temperature (Module 3: 10 bar looks enough, confirm); burner delivery pressure and H2 blend limit; stack life and degradation (sourced);
 Confirm DOE numbers against the PDF; electricity price, discount rate, steam value, FX (D-019); renewable profile data; HFO/gas price for the fuel comparison; vendor quotes for SOEC, compressor, vessel.

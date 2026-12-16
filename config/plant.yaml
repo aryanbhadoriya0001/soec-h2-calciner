@@ -241,3 +241,31 @@ safety:
   hazop:
     risk_high_from: {value: 15, tag: A, note: "severity x likelihood, 1-5 each; provisional single-engineer scores"}
     risk_medium_from: {value: 8, tag: A}
+
+# ---- Module 6B (hourly renewable supply and dispatch). THE PROFILE IS SYNTHETIC: generated from the parameters below with a fixed seed.
+# It shows the method and the shape of the trade-offs. It is NOT site data. Replace it with a real public hourly profile
+# (data/hourly_profile.csv with columns hour, solar_cf, wind_cf) before quoting any hours or grid share. ----
+renewables:
+  profile_source: {value: synthetic, tag: A, note: "set to 'csv' to read data/hourly_profile.csv instead"}
+  seed: {value: 7, tag: A}
+  solar:
+    peak_cf_clear_noon: {value: 0.80, tag: A, note: "AC capacity factor at clear-sky noon"}
+    seasonal_amplitude: {value: 0.15, tag: A, note: "fractional summer/winter swing of day length and sun height"}
+    cloud_persistence: {value: 0.70, tag: A, note: "day-to-day AR(1) coefficient of the clear-sky index"}
+    cloud_mean: {value: 0.80, tag: A, note: "mean clear-sky index"}
+    cloud_sd: {value: 0.18, tag: A}
+  wind:
+    mean_speed_m_s: {value: 6.5, tag: A, note: "hub-height mean wind speed"}
+    weibull_k: {value: 2.0, tag: A}
+    hourly_persistence: {value: 0.97, tag: A, note: "hour-to-hour AR(1) coefficient of the underlying Gaussian"}
+    cut_in_m_s: {value: 3.0, tag: A}
+    rated_m_s: {value: 12.0, tag: A}
+    cut_out_m_s: {value: 25.0, tag: A}
+  plant_min_load_fraction:
+    soec: {value: 0.30, tag: A, note: "vendor data needed; thermal-cycling limits not modelled"}
+    pem: {value: 0.10, tag: A, note: "set by crossover (Module 7: at least 25 percent for the 50 percent LFL trip level)"}
+    alkaline: {value: 0.30, tag: A}
+  scenarios:
+    solar_ratio: {value: [0.0, 1.0, 2.0, 3.0], tag: A, note: "installed solar AC capacity / plant rated power"}
+    wind_ratio: {value: [0.0, 1.0, 2.0], tag: A}
+    hold_min_load_with_grid: {value: [false, true], tag: A, note: "true: the grid tops up to the minimum load so the SOEC stays hot"}
