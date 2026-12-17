@@ -125,11 +125,19 @@ export function carbonNumber(Tb: number): number {
 }
 
 /**
- * Hydrogen deficiency z in CnH(2n+z) for naphthene and aromatic families vs boiling point. [A]
- * Mono-rings dominate light fractions; ring count grows in heavier fractions. Linear in Tb between anchors.
+ * Hydrogen deficiency z in CnH(2n+z) for the naphthene and aromatic families vs boiling point. [A]
+ * Mono-rings dominate light fractions; condensed multi-ring structures (and resins/asphaltenes, lumped
+ * with aromatics) dominate residues, which brings residue hydrogen to roughly 10-11 wt%.
+ * Piecewise linear in Tb between anchors (degC): naphthenes 0 (<=200) -> -4 (450) -> -10 (800);
+ * aromatics -6 (<=200) -> -18 (450) -> -40 (800).
  */
-export function zNaphthene(TbC: number): number { return TbC <= 200 ? 0 : TbC >= 500 ? -4 : (-4 * (TbC - 200)) / 300; }
-export function zAromatic(TbC: number): number { return TbC <= 200 ? -6 : TbC >= 550 ? -18 : -6 - (12 * (TbC - 200)) / 350; }
+const pw = (t: number, pts: [number, number][]) => {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let k = 1; k < pts.length; k++) if (t <= pts[k][0]) return pts[k - 1][1] + ((t - pts[k - 1][0]) / (pts[k][0] - pts[k - 1][0])) * (pts[k][1] - pts[k - 1][1]);
+  return pts[pts.length - 1][1];
+};
+export function zNaphthene(TbC: number): number { return pw(TbC, [[200, 0], [450, -4], [800, -10]]); }
+export function zAromatic(TbC: number): number { return pw(TbC, [[200, -6], [450, -18], [800, -40]]); }
 
 function hFracFormula(n: number, z: number): number {
   const nh = Math.max(0.5, 2 * n + z);

@@ -11,7 +11,7 @@
 import { COMPONENTS, IDX, ND, KIJ_PSEUDO, kijDiscrete, cpIG, hIG } from "./db";
 import { NCUT, cutProps, cpMassCut, dHMassCut, hfMassCut, CUT_TB_K } from "./cuts";
 import { CubicEos, EosKind, Species, psatLK, wilsonK } from "./eos";
-import { psatWater, latentWater } from "./steam";
+import { psatWater, latentWater, hfWater } from "./steam";
 import { brent } from "../core/numerics";
 import { R, T60F, RHO_W60, P_ATM } from "../core/constants";
 import { Stream, CUT_FIELDS } from "../stream/stream";
@@ -244,9 +244,42 @@ export function enthalpyOf(r: FlashResult): number {
     else dep = m.eos.props(r.x, T, P, "L").hdep;
     H += r.L * (s + dep);
   }
-  if (r.Wfree > 0) H += r.Wfree * (hig[m.iw] - latentWater(Math.min(T, 647)) * (COMPONENTS[W_ID].MW / 1000));
+  if (r.Wfree > 0) H += r.Wfree * hLiqWater(T);
   for (const q of m.noTc) H += q.mol * hIG(COMPONENTS[q.idx], T);
   return H;
+}
+
+/**
+ * Molar enthalpy of liquid water (formation basis), J/mol: ideal gas at 298.15 K minus the IAPWS latent heat
+ * at 298.15 K, plus the IAPWS saturated-liquid enthalpy rise hf(T) - hf(298.15). This gives liquid water the
+ * correct heat capacity (4.18 kJ/kg/K at 25 C) instead of cp_ig - dL/dT. [R-IAPWS97]
+ */
+const MW_W = () => COMPONENTS[W_ID].MW / 1000;
+let hLiqW0: number | null = null;
+export function hLiqWater(T: number): number {
+  if (hLiqW0 === null) hLiqW0 = hIG(COMPONENTS[W_ID], 298.15) - latentWater(298.15) * MW_W();
+  const Tc = Math.min(T, 640);
+  return hLiqW0 + (hfWater(Tc) - hfWater(298.15)) * MW_W();
+}
+
+/**
+ * Lever-rule combination of two flash results either side of a phase-change discontinuity (pure or
+ * narrow-boiling fluids: at the saturation temperature H is not a function of T alone).
+ * w = 0 gives a, w = 1 gives b; phase amounts, compositions and H combine linearly, so balances stay exact.
+ */
+function blendFlash(a: FlashResult, b: FlashResult, w: number): FlashResult {
+  const n = a.x.length;
+  const V = (1 - w) * a.V + w * b.V, L = (1 - w) * a.L + w * b.L, Wf = (1 - w) * a.Wfree + w * b.Wfree;
+  const x = new Float64Array(n), y = new Float64Array(n), K = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    x[i] = L > 0 ? ((1 - w) * a.L * a.x[i] + w * b.L * b.x[i]) / L : a.x[i];
+    y[i] = V > 0 ? ((1 - w) * a.V * a.y[i] + w * b.V * b.y[i]) / V : b.y[i];
+    K[i] = x[i] > 0 ? y[i] / x[i] : a.K[i];
+  }
+  const F = a.mix.F;
+  const beta = F > 0 ? V / F : 0;
+  const phase: Stream["phase"] = V > 0 && L > 0 ? (Wf > 0 ? "VLW" : "VL") : V > 0 ? "V" : Wf > 0 ? "LW" : "L";
+  return { ...a, T: (a.T + b.T) / 2, V, L, Wfree: Wf, x, y, K, beta, phase, H: (1 - w) * a.H + w * b.H };
 }
 
 /** Flash a stream in place at (T, P): sets T, P, vf and phase; returns the result. */
@@ -259,7 +292,18 @@ export function flashStream(s: Stream, T: number, P: number, kind: EosKind = "PR
 /** Enthalpy flow of a stream at its own (T, P), W. */
 export function streamEnthalpy(s: Stream, kind: EosKind = "PR"): number {
   if (s.mass <= 0) return 0;
-  return flashPT(s, s.T, s.P, kind).H;
+  const mix = buildMixture(s, kind);
+  const r = flashPT(mix, s.T, s.P, kind);
+  // a two-phase pure/narrow-boiling stream sits on an H(T) discontinuity: its stored vapour fraction
+  // (set by the PH flash that produced it) selects the point on the lever rule
+  if ((s.phase === "VL" || s.phase === "VLW") && Math.abs(r.beta - s.vf) > 1e-4) {
+    const ra = flashPT(mix, s.T - 2e-4, s.P, kind), rb = flashPT(mix, s.T + 2e-4, s.P, kind);
+    if (Math.abs(rb.beta - ra.beta) > 1e-6) {
+      const w = Math.min(1, Math.max(0, (s.vf - ra.beta) / (rb.beta - ra.beta)));
+      return (1 - w) * ra.H + w * rb.H;
+    }
+  }
+  return r.H;
 }
 
 /** PH flash: find T such that H(T, P) = Htarget (W). Brent with an expanding bracket. */
@@ -277,7 +321,14 @@ export function flashPH(s: Stream, P: number, Htarget: number, kind: EosKind = "
   }
   if (flo * fhi > 0) throw new SimError("flashPH", `cannot bracket temperature for H=${Htarget.toExponential(3)} W`);
   const T = brent(f, lo, hi, 1e-6);
-  const r = flashPT(mix, T, P, kind, kWarm);
+  let r = flashPT(mix, T, P, kind, kWarm);
+  const tolBlend = 1e-7 * Math.max(1, Math.abs(Htarget)) + 1e-3 * mix.F;
+  if (Math.abs(r.H - Htarget) > tolBlend) {
+    // discontinuity in H(T): pure/narrow-boiling fluid inside the two-phase region -> lever rule
+    const ra = flashPT(mix, T - 2e-4, P, kind), rb = flashPT(mix, T + 2e-4, P, kind);
+    const w = Math.min(1, Math.max(0, (Htarget - ra.H) / Math.max(1e-12, rb.H - ra.H)));
+    r = blendFlash(ra, rb, w);
+  }
   s.T = T; s.P = P; s.vf = r.beta; s.phase = r.phase;
   return r;
 }
