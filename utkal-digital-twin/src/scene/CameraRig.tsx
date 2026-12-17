@@ -19,6 +19,8 @@ function go(c: CameraControls, target: CameraTarget, smooth: boolean) {
       const d = Math.max(x1 - x0, z1 - z0) * 1.15 + 80;
       return c.setLookAt(cx + d * 0.55, d * 0.65, cz + d * 0.85, cx, 0, cz, smooth);
     }
+    case 'pose':
+      return c.setLookAt(...target.pos, ...target.look, smooth);
     case 'equipment': {
       const obj = registry.get(target.tag);
       if (!obj) return;

@@ -1,9 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MAT, colorMat } from '../materials';
 import { Ladder, Plume, SteelFrame } from '../parts';
 import { Tank } from './vessels';
 import { usePlant } from '../../state/store';
+import { useSim } from '../../sim/bridge';
+import { activity, useUnit } from '../simLink';
 
 type D = Record<string, number>;
 
@@ -95,6 +98,16 @@ export function CycloneStructure({ dims }: { dims: D }) {
 export function GSC({ dims }: { dims: D }) {
   const { w, l, h } = dims;
   const animate = usePlant((s) => s.animate);
+  const unit = useUnit();
+  const light = useRef<THREE.PointLight>(null);
+  const glow = useRef<THREE.MeshStandardMaterial>(null);
+  useFrame((st) => {
+    const on = activity(unit?.tag, unit?.idx ?? 0);
+    const tc = useSim.getState().snap?.values.calcTemp ?? 1000;
+    const k = on * Math.max(0, (tc - 400) / 600) * (0.9 + 0.1 * Math.sin(st.clock.elapsedTime * 13));
+    if (light.current) light.current.intensity = 600 * k;
+    if (glow.current) glow.current.emissiveIntensity = 2.5 * k;
+  });
   const q = w / 4;
   return (
     <group>
@@ -108,7 +121,12 @@ export function GSC({ dims }: { dims: D }) {
       {/* calcining furnace P04 with burner zone */}
       <mesh position={[0, h * 0.42, q]} material={MAT.steel} castShadow><cylinderGeometry args={[3.4, 3.4, 22, 24]} /></mesh>
       <mesh position={[0, h * 0.42 - 10, q]} material={MAT.refractory}><cylinderGeometry args={[3.5, 3.5, 2.5, 24]} /></mesh>
-      {animate && <pointLight position={[0, h * 0.42 - 12, q + 6]} color="#ff7a1a" intensity={600} distance={45} decay={2} />}
+      {animate && <pointLight ref={light} position={[0, h * 0.42 - 12, q + 6]} color="#ff7a1a" intensity={600} distance={45} decay={2} />}
+      {/* burner peep-hole glow */}
+      <mesh position={[0, h * 0.42 - 10, q + 3.52]}>
+        <boxGeometry args={[1.4, 0.9, 0.1]} />
+        <meshStandardMaterial ref={glow} color="#331100" emissive="#ff6a00" emissiveIntensity={2.5} toneMapped={false} />
+      </mesh>
       {/* holding vessel */}
       <mesh position={[q, h * 0.35, q]} material={MAT.steel} castShadow><cylinderGeometry args={[2.6, 2.6, 10, 20]} /></mesh>
       {/* cyclone coolers C01-C04 */}

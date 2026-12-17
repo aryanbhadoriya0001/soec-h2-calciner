@@ -17,12 +17,14 @@ function BoxFor({ tag, color }: { tag: string; color: string }) {
   return helper ? <primitive object={helper} /> : null;
 }
 
-/** Cyan box around the selected equipment, amber box around the hovered one. */
+/** Cyan box: selected; amber: hovered; magenta: equipment affected by the active scenario. */
 export function Selection() {
   const selected = usePlant((s) => s.selectedTag);
   const hovered = usePlant((s) => s.hoveredTag);
+  const highlight = usePlant((s) => s.highlight);
   return (
     <group>
+      {highlight.filter((t) => t !== selected).map((t) => <BoxFor key={t} tag={t} color="#e879f9" />)}
       {selected && <BoxFor tag={selected} color="#22d3ee" />}
       {hovered && hovered !== selected && <BoxFor tag={hovered} color="#fbbf24" />}
     </group>

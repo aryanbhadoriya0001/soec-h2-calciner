@@ -10,8 +10,15 @@ export function LeftNav() {
   const selected = usePlant((s) => s.selectedTag);
   const setArea = usePlant((s) => s.setArea);
   const select = usePlant((s) => s.select);
+  const bottomOpen = usePlant((s) => s.bottomOpen);
+  const mode = usePlant((s) => s.mode);
+  const open = usePlant((s) => s.leftOpen);
+  const setOpen = usePlant((s) => s.setLeftOpen);
+  if (mode === 'control') return null;
+  if (!open) return <button data-testid="btn-left-open" onClick={() => setOpen(true)} className="panel pointer-events-auto absolute left-0 top-24 rounded-r px-1 py-3 text-xs text-slate-300" title="Show plant areas">▶</button>;
   return (
-    <nav className="panel thin-scroll pointer-events-auto absolute bottom-12 left-0 top-14 w-64 overflow-y-auto border-l-0 p-3">
+    <nav className={`panel thin-scroll pointer-events-auto absolute left-0 top-20 ${bottomOpen ? "bottom-72" : "bottom-9"} w-60 overflow-y-auto border-l-0 p-3`}>
+      <button onClick={() => setOpen(false)} className="absolute right-1 top-1 text-[10px] text-slate-500 hover:text-slate-200" title="Hide panel">◀</button>
       {ORDER.map((zone) => (
         <section key={zone} className="mb-3">
           <h3 className="mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">

@@ -110,7 +110,10 @@ cools, and the flash vapour goes back to the heaters. That **regenerative heat r
 flash tanks and heaters are paired. The last flash vessel discharges to the **blow-off tank** at about
 105 degC. Vapour that cannot be used vents through relief tanks [P].
 Digester pressure is set by temperature: saturated water at 145 degC is 4.1 bar(a); liquor boiling-point
-elevation lowers it; steam injection pushes it up. The model uses **4-6 bar(g)** [A].
+elevation lowers it; steam injection and non-condensable gas push it up. The simulator (doc 08) computes digestion
+temperature from pressure as T = Tsat(P + 1.013) + BPE with BPE = 0.03 x caustic (g/L), so its
+illustrative default of **2.4 bar(g)** gives about 145 degC. A real plant band of roughly 2-5 bar(g)
+is plausible [A]; this is not a Utkal setpoint.
 
 ### 400 Clarification and washing [scope P; details A]
 Blow-off slurry is diluted with **washer overflow** (dilution tank) to cut viscosity and lift the A/C

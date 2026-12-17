@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MAT } from './materials';
 import { usePlant } from '../state/store';
+import { activity, useUnit } from './simLink';
 
 export type V3 = [number, number, number];
 export interface BoxInst { p: V3; s: V3; r?: V3 }
@@ -135,16 +136,20 @@ export function Plume({ position, count = 10, rise = 40, size = 3, kind = 'steam
   const ref = useRef<THREE.InstancedMesh>(null);
   const t = useRef(Math.random() * 10);
   const seeds = useMemo(() => Array.from({ length: count }, () => [Math.random(), Math.random() - 0.5, Math.random() - 0.5]), [count]);
+  const unit = useUnit();
+  const load = useRef(1);
   useFrame((_, dt) => {
     const m = ref.current;
     if (!m) return;
     if (usePlant.getState().animate) t.current += dt;
+    load.current += (activity(unit?.tag, unit?.idx ?? 0) - load.current) * Math.min(1, dt * 0.5);
+    const k = load.current;
     seeds.forEach(([ph, ox, oz], i) => {
       const f = (t.current * 0.12 + ph + i / count) % 1;
       const sc = size * (0.6 + f * 2.4) * (f > 0.85 ? (1 - f) / 0.15 : 1);
       tmp.position.set(position[0] + ox * 4 + f * 18, position[1] + f * rise, position[2] + oz * 4 + f * 10);
       tmp.rotation.set(0, 0, 0);
-      tmp.scale.setScalar(Math.max(0.01, sc));
+      tmp.scale.setScalar(Math.max(0.001, sc * k));
       tmp.updateMatrix();
       m.setMatrixAt(i, tmp.matrix);
     });

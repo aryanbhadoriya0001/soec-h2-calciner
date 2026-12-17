@@ -47,7 +47,8 @@ Question Q3 below asks where the other 26% goes.
 Saturated water at 145 degC: p = 4.13 bar(a) (Antoine equation with high-temperature water constants; IAPWS steam tables give 4.15).
 Caustic liquor boils at a higher temperature than water (boiling-point elevation, several K), so its
 vapour pressure at 145 degC is lower than that of water. The vessel also holds non-condensable gas
-and steam-injection back-pressure. So a digester at 145 degC runs at roughly **3-5 bar(g)**, far less
+and steam-injection back-pressure. So a digester at 145 degC runs at roughly **2-5 bar(g)** (the simulator's illustrative default is
+2.4 bar(g), see doc 08), far less
 than a high-temperature (250 degC, ~40 bar(a)) boehmite digester. Design consequence: thinner shells,
 cheaper flash train, lower-pressure steam.
 

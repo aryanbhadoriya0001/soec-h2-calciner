@@ -5,6 +5,7 @@ import type { EquipmentDef } from '../data/types';
 import { areaById } from '../data/areas';
 import { usePlant } from '../state/store';
 import { registry } from './registry';
+import { UnitCtx } from './simLink';
 import { MAT } from './materials';
 import { Digester, Evaporator, Precipitator, Silo, Tank, Thickener, Washer } from './equipment/vessels';
 import { Conveyor, CoolingTower, DrumFilter, Mill, Reclaimer, Stacker, Stockpile, TransferTower } from './equipment/machines';
@@ -72,12 +73,16 @@ export function EquipmentItem({ def }: { def: EquipmentDef }) {
   return (
     <group ref={ref} name={def.tag} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
       {def.kind === 'conveyor' && def.path ? (
-        <Conveyor path={def.path} width={def.dims.width} color={def.color} />
+        <UnitCtx.Provider value={{ tag: def.tag, idx: 0 }}>
+          <Conveyor path={def.path} width={def.dims.width} color={def.color} />
+        </UnitCtx.Provider>
       ) : (
         def.positions.map(([x, z], i) => (
-          <group key={i} position={[x, 0, z]} rotation={[0, def.rotY ?? 0, 0]}>
-            <Unit def={def} />
-          </group>
+          <UnitCtx.Provider key={i} value={{ tag: def.tag, idx: i }}>
+            <group position={[x, 0, z]} rotation={[0, def.rotY ?? 0, 0]}>
+              <Unit def={def} />
+            </group>
+          </UnitCtx.Provider>
         ))
       )}
     </group>

@@ -7,11 +7,15 @@ import { FlowPaths } from './FlowPaths';
 import { Selection } from './Selection';
 import { CameraRig } from './CameraRig';
 import { AreaLabels } from './AreaLabels';
+import { AlarmBeacons } from './AlarmBeacons';
+import { WalkControls } from './WalkControls';
+import { usePlant } from '../state/store';
 
 const SUN: [number, number, number] = [700, 900, 450];
 
 /** The whole refinery scene. Rendering only: no process calculations here. */
 export function Refinery() {
+  const walk = usePlant((s) => s.walk);
   return (
     <>
       <Sky sunPosition={SUN} turbidity={7} rayleigh={1.3} mieCoefficient={0.005} mieDirectionalG={0.85} distance={30000} />
@@ -42,7 +46,8 @@ export function Refinery() {
       <FlowPaths />
       <Selection />
       <AreaLabels />
-      <CameraRig />
+      <AlarmBeacons />
+      {walk ? <WalkControls /> : <CameraRig />}
     </>
   );
 }

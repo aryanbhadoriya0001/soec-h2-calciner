@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { MAT, colorMat } from '../materials';
 import { BoxInstances, Plume, SteelFrame, useAnimTime, type BoxInst, type V3 } from '../parts';
 import { Spinner } from './vessels';
+import { activity, useUnit } from '../simLink';
+import { usePlant } from '../../state/store';
 
 type D = Record<string, number>;
 const X = new THREE.Vector3(1, 0, 0);
@@ -40,12 +42,14 @@ export function Conveyor({ path, width, color = '#b5651d' }: { path: V3[]; width
 
   const count = Math.max(4, Math.floor(length / 3));
   const ref = useRef<THREE.InstancedMesh>(null);
-  const t = useAnimTime();
+  const unit = useUnit();
+  const pos = useRef(0);
   const rot = useMemo(() => Array.from({ length: count }, () => Math.random() * Math.PI), [count]);
-  useFrame(() => {
+  useFrame((_, dt) => {
     const m = ref.current;
     if (!m) return;
-    const offset = (t.current * 4) % 3; // belt speed 4 m/s, spacing 3 m
+    if (usePlant.getState().animate) pos.current += Math.min(dt, 0.1) * 4 * activity(unit?.tag, 0); // belt 4 m/s when running
+    const offset = pos.current % 3; // spacing 3 m
     for (let i = 0; i < count; i++) {
       const u = ((i * 3 + offset) % length) / length;
       const p = curve.getPointAt(u);

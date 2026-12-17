@@ -6,3 +6,5 @@ body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #e2e8f0; 
 .mono { font-family: "JetBrains Mono", "Consolas", ui-monospace, monospace; }
 .thin-scroll::-webkit-scrollbar { width: 6px; }
 .thin-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+@keyframes pid-flow { to { stroke-dashoffset: -34; } }
+.pid-flow { animation: pid-flow 1.2s linear infinite; }

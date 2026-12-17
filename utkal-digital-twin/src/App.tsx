@@ -1,10 +1,14 @@
-import { Component, type ReactNode, useState } from 'react';
+import { Component, type ReactNode, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Refinery } from './scene/Refinery';
 import { TopBar } from './ui/TopBar';
 import { LeftNav } from './ui/LeftNav';
 import { RightPanel } from './ui/RightPanel';
-import { BottomBar } from './ui/BottomBar';
+import { BottomPanel } from './ui/BottomPanel';
+import { ControlRoom } from './ui/control/ControlRoom';
+import { CutawayViewer } from './ui/cutaway/CutawayViewer';
+import { Toast, WalkHelp } from './ui/Overlays';
+import { startSimulation } from './sim/bridge';
 import { Loader } from './ui/Loader';
 import { usePlant } from './state/store';
 
@@ -37,6 +41,7 @@ function hasWebGL() {
 export default function App() {
   const [webgl] = useState(hasWebGL);
   const setReady = usePlant((s) => s.setReady);
+  useEffect(() => { startSimulation(); }, []);
   if (!webgl) {
     return <div className="flex h-full items-center justify-center text-slate-300">This viewer needs WebGL 2. Please use a recent desktop browser with hardware acceleration on.</div>;
   }
@@ -54,10 +59,14 @@ export default function App() {
         </Canvas>
       </ErrorBoundary>
       <div className="pointer-events-none absolute inset-0 z-10">
-        <TopBar />
         <LeftNav />
         <RightPanel />
-        <BottomBar />
+        <CutawayViewer />
+        <ControlRoom />
+        <BottomPanel />
+        <TopBar />
+        <WalkHelp />
+        <Toast />
       </div>
       <Loader />
     </div>

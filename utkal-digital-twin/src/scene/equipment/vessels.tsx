@@ -2,18 +2,24 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { MAT } from '../materials';
-import { Ladder, RingRail, useAnimTime } from '../parts';
+import { Ladder, RingRail } from '../parts';
+import { usePlant } from '../../state/store';
+import { activity, useUnit } from '../simLink';
 
 type D = Record<string, number>;
 const TAU = Math.PI * 2;
 
-/** Rotating group driven by the animation clock (omega in rad/s). */
+/** Rotating group (omega in rad/s). Speed follows the unit's running state in the simulator. */
 export function Spinner({ omega, axis = 'y', children, position }:
   { omega: number; axis?: 'x' | 'y' | 'z'; children: React.ReactNode; position?: [number, number, number] }) {
   const ref = useRef<THREE.Group>(null);
-  const t = useAnimTime();
-  useFrame(() => {
-    if (ref.current) ref.current.rotation[axis] = t.current * omega;
+  const unit = useUnit();
+  const speed = useRef(1);
+  useFrame((_, dt) => {
+    if (!ref.current || !usePlant.getState().animate) return;
+    const target = activity(unit?.tag, unit?.idx ?? 0);
+    speed.current += (target - speed.current) * Math.min(1, dt * 0.8); // spin-up / coast-down
+    ref.current.rotation[axis] += Math.min(dt, 0.1) * omega * speed.current;
   });
   return <group ref={ref} position={position}>{children}</group>;
 }
