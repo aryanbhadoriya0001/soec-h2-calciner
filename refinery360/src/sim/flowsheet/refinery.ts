@@ -18,7 +18,7 @@ import type { Overrides } from "../config/param";
 import { P, ParamSet, reader } from "../config/param";
 import type { UnitResult } from "../unitops/types";
 import { blendCrudes, CRUDES } from "../feed/crudes";
-import { runCduVdu } from "../units/cdu";
+import { runCduVdu, RF_DESIGN } from "../units/cdu";
 import { runHdt, HdtResult } from "../units/hdt";
 import { runFcc } from "../units/fcc";
 import { runHcu } from "../units/hcu";
@@ -41,6 +41,10 @@ export interface RefineryConfig {
   route: { vrToCoker: number; hvgoToHcu: number; lnToCracker: number; reformateToAro: number; tdp: number; benzeneToSM: number };
   ov: Partial<Record<UnitKey, Overrides>>;
   econ?: Overrides;
+  /** Preheat-train fouling, as a multiple of the design fouling resistances (1 = design, 0 = clean). */
+  cduFouling?: number;
+  /** Optional hydrogen plant capacity limit, t/h H2 (scenario: hydrogen supply constraint). */
+  smrMaxH2?: number;
 }
 export type UnitKey = "LIGHT" | "LNHT" | "CDU" | "VDU" | "COKER" | "VGOHT" | "FCC" | "HCU" | "HCU1" | "NHT" | "CCR" | "KHT" | "DHDT" | "GHDS" | "CRACKER" | "ARO" | "POLY" | "SMR" | "SRU" | "SPECS";
 
@@ -69,12 +73,12 @@ export interface RefineryResult {
   streams: Record<string, Stream>;
   pools: Record<string, PoolResult>;
   products: ProductLine[];
-  h2: { producers: { name: string; tph: number }[]; consumers: { name: string; tph: number }[]; smr: number };
+  h2: { producers: { name: string; tph: number }[]; consumers: { name: string; tph: number }[]; smr: number; shortfall: number };
   fuel: { demandMW: number; fuelGasMW: number; ngImportMW: number; ngImportTph: number; flareMW: number; boilerMW: number; chpFuelMW: number; chpPowerMW: number };
   utilities: { powerImportMW: number; powerMW: number; steamHP: number; steamMP: number; steamLP: number; coolingMW: number };
   emissions: { co2: { source: string; tph: number }[]; co2Total: number; so2tpd: number; noxTpd: number; co2PerTonneCrude: number };
   balances: { carbon: { inTph: number; outTph: number; rel: number; products: number; co2: number }; sulphur: { inTph: number; outTph: number; rel: number; fates: { name: string; tph: number }[] }; worstUnit: { id: string; rel: number } };
-  economics: { revenue: number; crudeCost: number; ngCost: number; powerCost: number; co2Cost: number; margin: number; marginPerBbl: number; marginPerT: number };
+  economics: { revenue: number; crudeCost: number; ngCost: number; powerCost: number; co2Cost: number; h2ShortfallPenalty: number; margin: number; marginPerBbl: number; marginPerT: number };
   sankey: { nodes: string[]; links: { source: string; target: string; value: number }[] };
   warnings: SimWarning[];
   timings: Record<string, number>;
@@ -104,7 +108,8 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   const slate = Object.fromEntries(Object.entries(sl).map(([k, v]) => [k, v / tot]));
   const crude = blendCrudes(slate, cfg.crudeRate / 3.6);
   streams.crude = crude;
-  const cdu = runCduVdu(crude, cfg.ov.CDU, cfg.ov.VDU);
+  const foulM = cfg.cduFouling ?? 1;
+  const cdu = runCduVdu(crude, cfg.ov.CDU, cfg.ov.VDU, { Rf: Object.fromEntries(Object.entries(RF_DESIGN).map(([k, v]) => [k, v * foulM])) });
   reg(cdu.cdu); reg(cdu.vdu); reg(cdu.preheat);
   const cp = cdu.products;
   sourGas.push(cp.offgas, cp.vacGas); sourWater.push(cp.sourWater);
@@ -212,7 +217,16 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   fuelGas.push(ccrImp, crkImp);
   const demand = h2Cons.reduce((a, b) => a + b.kg, 0);
   const deficit = demand - ccrH2 - crkH2;
-  const smr = smrForH2(Math.max(0, deficit), cfg.ov.SMR);
+  const smrCap = cfg.smrMaxH2 !== undefined ? cfg.smrMaxH2 / 3.6 : Infinity;
+  const h2Shortfall = Math.max(0, deficit - smrCap);
+  let h2CutFeed = 0; // t/h of DHDT feed that cannot be treated (downgraded)
+  const smr = smrForH2(Math.max(0, Math.min(deficit, smrCap)), cfg.ov.SMR);
+  if (h2Shortfall > 0) {
+    const dh = hdt.DHDT;
+    const specific = dh ? dh.h2Makeup / Math.max(1e-9, dh.unit.inlets.feed.mass) : 0.01;
+    h2CutFeed = (h2Shortfall / specific) * 3.6;
+    warnings.push({ where: "U-700", severity: "warning", message: `Hydrogen shortfall ${(h2Shortfall * 3.6).toFixed(2)} t/h: the hydrogen plant is at its limit. The balance shown assumes demand is met; in reality about ${((h2Shortfall / specific) * 3.6).toFixed(0)} t/h of diesel hydrotreater feed (or equivalent hydroprocessing) would have to be cut or sent to lower-value outlets.` });
+  }
   if (smr) { reg(smr.unit); const imp = smr.h2.clone("SMR H2 impurities"); imp.setD("H2", 0); fuelGas.push(imp); }
   const h2Surplus = Math.max(0, -deficit);
   if (h2Surplus > 0) fuelGas.push(Stream.of("Surplus hydrogen to fuel", 313, 6e5, { H2: h2Surplus }));
@@ -354,7 +368,9 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   const ngCost = ngT * pr.raw("ng");
   const powerCost = (powerImport / 1e6) * pr.raw("power");
   const co2Cost = co2Total * pr.raw("co2");
-  const margin = revenue - crudeCost - ngCost - powerCost - co2Cost;
+  // hydrogen shortfall: untreated diesel feed is downgraded from diesel to fuel-oil value (placeholder prices)
+  const h2ShortfallPenalty = h2CutFeed * Math.max(0, pr.raw("diesel") - pr.raw("fuelOil"));
+  const margin = revenue - crudeCost - ngCost - powerCost - co2Cost - h2ShortfallPenalty;
   const bblPerH = crude.liquidVolume60().V * 3600 / 0.158987294928;
 
   // ------------------------------------------------------------------ Sankey (t/h): crude -> units -> products
@@ -380,8 +396,8 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
     pools: { lpg: lpgPool, gasoline: gasPool, jet, diesel: dsl, fuelOil: fo },
     products,
     h2: {
-      producers: [{ name: "CCR reformer", tph: ccrH2 * 3.6 }, { name: "Steam cracker", tph: crkH2 * 3.6 }, { name: "SMR (sized to deficit)", tph: (smr?.h2kgps ?? 0) * 3.6 }],
-      consumers: h2Cons.map((c) => ({ name: c.name, tph: c.kg * 3.6 })), smr: (smr?.h2kgps ?? 0) * 3.6,
+      producers: [{ name: "CCR reformer", tph: ccrH2 * 3.6 }, { name: "Steam cracker", tph: crkH2 * 3.6 }, { name: "SMR (sized to deficit)", tph: (smr?.h2kgps ?? 0) * 3.6 }, ...(h2Shortfall > 0 ? [{ name: "SHORTFALL (not available)", tph: h2Shortfall * 3.6 }] : [])],
+      consumers: h2Cons.map((c) => ({ name: c.name, tph: c.kg * 3.6 })), smr: (smr?.h2kgps ?? 0) * 3.6, shortfall: h2Shortfall * 3.6,
     },
     fuel: { demandMW: demandW / 1e6, fuelGasMW: fgLHV / 1e6, ngImportMW: ngImportW / 1e6, ngImportTph: ngImportKg * 3.6, flareMW: flareW / 1e6, boilerMW: boilerMW / 1e6, chpFuelMW: chpFuel / 1e6, chpPowerMW: chpPower / 1e6 },
     utilities: { powerImportMW: powerImport / 1e6, powerMW: power / 1e6, steamHP: steamHP * 3.6, steamMP: steamMP * 3.6, steamLP: steamLP * 3.6, coolingMW: cooling / 1e6 },
@@ -391,7 +407,7 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
       sulphur: { inTph: sIn * 3.6, outTph: sOut * 3.6, rel: Math.abs(sIn - sOut) / sIn, fates: sFates },
       worstUnit: worst,
     },
-    economics: { revenue, crudeCost, ngCost, powerCost, co2Cost, margin, marginPerBbl: margin / bblPerH, marginPerT: margin / cfg.crudeRate },
+    economics: { revenue, crudeCost, ngCost, powerCost, co2Cost, h2ShortfallPenalty, margin, marginPerBbl: margin / bblPerH, marginPerT: margin / cfg.crudeRate },
     sankey: { nodes, links: L },
     warnings, timings: T,
     details: { cdu, fcc, hcu, coker, ccr, cracker: crk, aro, poly, smr, sru, hdt },
