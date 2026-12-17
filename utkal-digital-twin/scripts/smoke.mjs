@@ -82,8 +82,22 @@ await page.click('[data-testid=fp-close]');
 await step('14-dcs-evaporation', () => page.click('[data-testid=dcs-evaporation]'));
 await step('15-dcs-precipitation', () => page.click('[data-testid=dcs-precipitation]'));
 await step('16-dcs-interlocks', async () => { await page.click('[data-testid=dcs-interlocks]'); await page.click('[data-testid=il-test-IL-07]'); }, 2500);
-const ilTxt = await text('[data-testid=screen-interlocks]');
+const ilTxt = await text('[data-testid=il-state-IL-07]');
 if (!ilTxt.includes('TRIPPED')) errors.push('interlock test did not trip');
+// the forced signal lasts 120 sim s; once it clears, reset must return the interlock to healthy
+await wait(4000);
+await page.click('[data-testid=il-reset-IL-07]');
+await wait(1500);
+if (!(await text('[data-testid=il-state-IL-07]')).includes('healthy')) errors.push('interlock reset did not clear IL-07');
+// a trip stops the conveyor; after reset the operator restarts it from the equipment screen
+await page.click('[data-testid=dcs-equipment]');
+await page.click('[data-testid=sw-100-CV-04]');
+await wait(1500);
+if (!(await text('[data-testid=screen-equipment]')).match(/RUN\s*100-CV-04/)) errors.push('reclaim conveyor did not restart after IL-07 reset');
+// return the whole plant to the default point so later screenshots show normal operation
+await page.click('[data-testid=tab-controls]');
+await page.click('[data-testid=btn-reset-plant]');
+await wait(3000);
 
 // --- cutaways
 await step('17-cutaway-precipitator', async () => { await page.click('[data-testid=mode-cutaway]'); await page.click('[data-testid="cut-500-PR-01"]'); }, 3000);

@@ -22,7 +22,7 @@ describe('cross-references between UI data and the simulator', () => {
 
   it('every control maps to a simulator input with a default inside its range', () => {
     for (const c of CONTROLS) {
-      const d = (DEFAULT_INPUTS as Record<string, number>)[c.id];
+      const d = DEFAULT_INPUTS[c.id];
       expect(Number.isFinite(d), c.id).toBe(true);
       expect(d, c.id).toBeGreaterThanOrEqual(c.min);
       expect(d, c.id).toBeLessThanOrEqual(c.max);
@@ -55,7 +55,7 @@ describe('cross-references between UI data and the simulator', () => {
   });
 
   it('P&ID screens reference real variables, equipment, controls and interlocks', () => {
-    const ctl = new Set(CONTROLS.map((c) => c.id));
+    const ctl = new Set<string>(CONTROLS.map((c) => c.id));
     const ils = new Set(INTERLOCKS.map((i) => i.id));
     for (const [name, s] of Object.entries(SCREENS)) {
       for (const e of s.els) {

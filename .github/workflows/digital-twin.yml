@@ -1,0 +1,56 @@
+# CI for the Bayer refinery digital twin (utkal-digital-twin/). Runs only when that folder changes.
+# Pages deployment is manual (workflow_dispatch with deploy = true) and needs GitHub Pages
+# set to "GitHub Actions" in the repository settings.
+name: digital-twin
+
+on:
+  push:
+    paths: ['utkal-digital-twin/**', '.github/workflows/digital-twin.yml']
+  pull_request:
+    paths: ['utkal-digital-twin/**', '.github/workflows/digital-twin.yml']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the build to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: utkal-digital-twin
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: utkal-digital-twin/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
+        with:
+          path: utkal-digital-twin/dist
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

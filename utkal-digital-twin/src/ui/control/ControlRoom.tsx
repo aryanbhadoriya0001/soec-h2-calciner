@@ -74,7 +74,7 @@ function Interlocks() {
                 <td className="pr-2">{d.initiator}</td>
                 <td className="pr-2">{d.action}</td>
                 <td className="pr-2 text-slate-400">{d.why}<div className="text-[10px] text-slate-500">Reset: {d.reset}</div></td>
-                <td className="whitespace-nowrap pr-2">
+                <td className="whitespace-nowrap pr-2" data-testid={`il-state-${d.id}`}>
                   {st?.tripped ? <span className="animate-pulse rounded bg-rose-700 px-1 text-white">TRIPPED {simTime(st.at)}</span> : <span className="rounded bg-slate-700 px-1">healthy</span>}
                   {st?.cause && <div className="text-amber-300">cause present</div>}
                   {st?.tripped && <div className="max-w-40 truncate text-[10px] text-slate-400" title={st.detail}>{st.detail}</div>}

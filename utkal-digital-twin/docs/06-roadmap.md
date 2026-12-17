@@ -16,7 +16,21 @@ run, known gaps, and next milestone. A phase is "done" only when its acceptance 
 | **9 Troubleshooting** | 9 failure scenarios with timeline, symptoms, root causes, investigations, response principles; energy and water-balance modes | Troubleshooting, energy, water modes | Each scenario produces its listed symptoms; the debrief screen shows the cause tree |
 | **10 Optimisation and deployment** | Profiling, texture compression, code splitting, accessibility, README with screenshots, CI, static deploy | Public URL, final README | Lighthouse performance > 80 on desktop; CI green; full Playwright smoke passes |
 
-## Failure scenarios planned for Phase 9
+## Status at v1.0 (see doc 09 for the full phase reports)
+| Phase | Status | Not done against the acceptance tests above |
+|---|---|---|
+| 1 | Done | Engineer review of [P] facts still open (task T1) |
+| 2 | Done, changed | No separate 2D SVG PFD page; flow is shown in 3D Process-flow mode and on six P&ID screens |
+| 3 | Done | Load time and fps not measured automatically |
+| 4 | Mostly done | No platforms or ladders on most items, no LOD, draw calls not measured |
+| 5 | Done | Particles follow simplified routes |
+| 6 | Done | Cutaways are schematic |
+| 7 | Done | Model is illustrative and not validated against plant data |
+| 8 | Done | Teaching DCS only |
+| 9 | Done | No scoring or debrief report |
+| 10 | Mostly done | Lighthouse not run; no public URL until the engineer decides on naming and hosting |
+
+## Failure scenarios covered in Phase 9
 Pump failure (digestion feed pump trip), blocked pipeline (mud underflow line), heat exchanger
 fouling (digestion heaters), low steam supply (boiler trip), high tank level (blow-off tank), flowmeter
 malfunction (green liquor FI drift), cooling-water failure (interstage coolers), agitator failure
