@@ -1,0 +1,1545 @@
+{
+ "source": "R-CHEMICALS",
+ "generatedBy": "tools/build_component_db.py",
+ "components": [
+  {
+   "id": "H2",
+   "cas": "1333-74-0",
+   "name": "Hydrogen",
+   "family": "gas",
+   "formula": "H2",
+   "atoms": {
+    "H": 2
+   },
+   "MW": 2.01588,
+   "Tb": 20.3689085101,
+   "Tc": 33.145,
+   "Pc": 1296400.0,
+   "omega": -0.219,
+   "Hf298": 0.0,
+   "Gf298": 0.0,
+   "SG60": null,
+   "cp": [
+    28.390282060153627,
+    0.0014202287593330773,
+    2.9591040988637017e-07,
+    6.135886396248612e-11
+   ],
+   "cpFitMaxRelErr": 0.015589972021388945,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "N2",
+   "cas": "7727-37-9",
+   "name": "Nitrogen",
+   "family": "gas",
+   "formula": "N2",
+   "atoms": {
+    "N": 2
+   },
+   "MW": 28.0134,
+   "Tb": 77.3549950205,
+   "Tc": 126.192,
+   "Pc": 3395800.0,
+   "omega": 0.0372,
+   "Hf298": 0.0,
+   "Gf298": 0.0,
+   "SG60": null,
+   "cp": [
+    29.533169320039587,
+    -0.00508618015399477,
+    1.3248673008822599e-05,
+    -5.042949322474688e-09
+   ],
+   "cpFitMaxRelErr": 0.004355940004410321,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "O2",
+   "cas": "7782-44-7",
+   "name": "Oxygen",
+   "family": "gas",
+   "formula": "O2",
+   "atoms": {
+    "O": 2
+   },
+   "MW": 31.9988,
+   "Tb": 90.1878078805,
+   "Tc": 154.581,
+   "Pc": 5043000.0,
+   "omega": 0.0222,
+   "Hf298": 0.0,
+   "Gf298": 0.0,
+   "SG60": null,
+   "cp": [
+    26.087298160793527,
+    0.011380276686120041,
+    -1.8281487659636701e-06,
+    -7.789840156196258e-10
+   ],
+   "cpFitMaxRelErr": 0.013524541469904923,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "Ar",
+   "cas": "7440-37-1",
+   "name": "Argon",
+   "family": "gas",
+   "formula": "Ar",
+   "atoms": {
+    "Ar": 1
+   },
+   "MW": 39.948,
+   "Tb": 87.3021362362,
+   "Tc": 150.687,
+   "Pc": 4863000.0,
+   "omega": -0.00219,
+   "Hf298": 0.0,
+   "Gf298": 0.0,
+   "SG60": null,
+   "cp": [
+    20.786275000000032,
+    -5.1468837737311505e-17,
+    1.8978582235769536e-20,
+    1.1524290733500899e-23
+   ],
+   "cpFitMaxRelErr": 1.5382469013425687e-15,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "CO",
+   "cas": "630-08-0",
+   "name": "Carbon monoxide",
+   "family": "gas",
+   "formula": "CO",
+   "atoms": {
+    "C": 1,
+    "O": 1
+   },
+   "MW": 28.0101,
+   "Tb": 81.6381829183,
+   "Tc": 132.86,
+   "Pc": 3494000.0,
+   "omega": 0.0497,
+   "Hf298": -110525.0,
+   "Gf298": -137179.61,
+   "SG60": null,
+   "cp": [
+    28.553050591103087,
+    0.00022121218645364634,
+    5.768884696333171e-06,
+    -1.914581937315121e-09
+   ],
+   "cpFitMaxRelErr": 0.0059931561626517605,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "CO2",
+   "cas": "124-38-9",
+   "name": "Carbon dioxide",
+   "family": "gas",
+   "formula": "CO2",
+   "atoms": {
+    "C": 1,
+    "O": 2
+   },
+   "MW": 44.0095,
+   "Tb": 194.67,
+   "Tc": 304.1282,
+   "Pc": 7377300.0,
+   "omega": 0.22394,
+   "Hf298": -393474.0,
+   "Gf298": -394338.635,
+   "SG60": 0.8422013236391523,
+   "cp": [
+    21.352919050894712,
+    0.06485245297841732,
+    -4.215763728639777e-05,
+    1.0300001323064482e-08
+   ],
+   "cpFitMaxRelErr": 0.0072873487692782105,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "H2O",
+   "cas": "7732-18-5",
+   "name": "Water",
+   "family": "gas",
+   "formula": "H2O",
+   "atoms": {
+    "H": 2,
+    "O": 1
+   },
+   "MW": 18.01528,
+   "Tb": 373.124295848,
+   "Tc": 647.096,
+   "Pc": 22064000.0,
+   "omega": 0.3443,
+   "Hf298": -241822.0,
+   "Gf298": -228554.325,
+   "SG60": 1.0000178177436145,
+   "cp": [
+    32.525962341235235,
+    -0.0001316194260161785,
+    1.3531934842146143e-05,
+    -4.665704873967478e-09
+   ],
+   "cpFitMaxRelErr": 0.004782136611663295,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "H2S",
+   "cas": "7783-06-4",
+   "name": "Hydrogen sulphide",
+   "family": "sour",
+   "formula": "H2S",
+   "atoms": {
+    "H": 2,
+    "S": 1
+   },
+   "MW": 34.08088,
+   "Tb": 212.854883148,
+   "Tc": 373.1,
+   "Pc": 9000000.0,
+   "omega": 0.1005,
+   "Hf298": -20600.0,
+   "Gf298": -33420.450000000004,
+   "SG60": 0.7988531062604635,
+   "cp": [
+    30.017576228048224,
+    0.011814652441261026,
+    6.636829209524126e-06,
+    -2.243747232400497e-09
+   ],
+   "cpFitMaxRelErr": 0.008828668731211999,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "NH3",
+   "cas": "7664-41-7",
+   "name": "Ammonia",
+   "family": "sour",
+   "formula": "H3N",
+   "atoms": {
+    "H": 3,
+    "N": 1
+   },
+   "MW": 17.03052,
+   "Tb": 239.83431862,
+   "Tc": 405.56,
+   "Pc": 11363400.0,
+   "omega": 0.256,
+   "Hf298": -45558.0,
+   "Gf298": -16026.242500000011,
+   "SG60": 0.6174648543908223,
+   "cp": [
+    25.93620258351538,
+    0.03299715834151109,
+    -2.447847452484061e-06,
+    6.30892754623139e-10
+   ],
+   "cpFitMaxRelErr": 0.009526880204048611,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "SO2",
+   "cas": "7446-09-5",
+   "name": "Sulphur dioxide",
+   "family": "sour",
+   "formula": "O2S",
+   "atoms": {
+    "O": 2,
+    "S": 1
+   },
+   "MW": 64.0638,
+   "Tb": 263.137015354,
+   "Tc": 430.64,
+   "Pc": 7886600.0,
+   "omega": 0.256,
+   "Hf298": -296800.0,
+   "Gf298": -300049.835,
+   "SG60": 1.3945375784095269,
+   "cp": [
+    29.090327879996735,
+    0.04079853961500465,
+    -1.5141625720205387e-05,
+    4.9747736863454655e-09
+   ],
+   "cpFitMaxRelErr": 0.006979083856434228,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "COS",
+   "cas": "463-58-1",
+   "name": "Carbonyl sulphide",
+   "family": "sour",
+   "formula": "COS",
+   "atoms": {
+    "C": 1,
+    "O": 1,
+    "S": 1
+   },
+   "MW": 60.0751,
+   "Tb": 222.988674006,
+   "Tc": 378.77,
+   "Pc": 6370000.0,
+   "omega": 0.0978,
+   "Hf298": -142000.0,
+   "Gf298": -169191.28,
+   "SG60": 1.018066117274355,
+   "cp": [
+    26.83029499666882,
+    0.06180214867857471,
+    -4.408470020369006e-05,
+    1.4314495604549575e-08
+   ],
+   "cpFitMaxRelErr": 0.025585335404254006,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "S2",
+   "cas": "23550-45-0",
+   "name": "Sulphur (S2 vapour)",
+   "family": "sulphur",
+   "formula": "S2",
+   "atoms": {
+    "S": 2
+   },
+   "MW": 64.13,
+   "Tb": null,
+   "Tc": null,
+   "Pc": null,
+   "omega": null,
+   "Hf298": 128600.0,
+   "Gf298": 79703.4,
+   "SG60": null,
+   "cp": [
+    26.618489698764744,
+    0.026126024985194965,
+    -2.244889696184464e-05,
+    7.039996366031756e-09
+   ],
+   "cpFitMaxRelErr": 0.011870174604503514,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "S8",
+   "cas": "10544-50-0",
+   "name": "Sulphur (S8)",
+   "family": "sulphur",
+   "formula": "S8",
+   "atoms": {
+    "S": 8
+   },
+   "MW": 256.52,
+   "Tb": 615.0,
+   "Tc": 1027.6772,
+   "Pc": 10454958.0,
+   "omega": 0.28606384,
+   "Hf298": 106800.0,
+   "Gf298": 55091.8455,
+   "SG60": null,
+   "cp": [
+    115.96997834712681,
+    0.18174685978453123,
+    -0.00016977957145897828,
+    5.236737280452305e-08
+   ],
+   "cpFitMaxRelErr": 0.0289947430944065,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "CH4",
+   "cas": "74-82-8",
+   "name": "Methane",
+   "family": "paraffin",
+   "formula": "CH4",
+   "atoms": {
+    "C": 1,
+    "H": 4
+   },
+   "MW": 16.04246,
+   "Tb": 111.667205474,
+   "Tc": 190.564,
+   "Pc": 4599200.0,
+   "omega": 0.01142,
+   "Hf298": -74534.0,
+   "Gf298": -50443.48000000001,
+   "SG60": null,
+   "cp": [
+    20.774518406487395,
+    0.04637385306252508,
+    1.3113809184159136e-05,
+    -4.55687957155904e-09
+   ],
+   "cpFitMaxRelErr": 0.03359139236038792,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "C2H6",
+   "cas": "74-84-0",
+   "name": "Ethane",
+   "family": "paraffin",
+   "formula": "C2H6",
+   "atoms": {
+    "C": 2,
+    "H": 6
+   },
+   "MW": 30.06904,
+   "Tb": 184.568587832,
+   "Tc": 305.322,
+   "Pc": 4872200.0,
+   "omega": 0.0995,
+   "Hf298": -83780.0,
+   "Gf298": -31812.45500000001,
+   "SG60": 0.3649338131388679,
+   "cp": [
+    8.775883751602477,
+    0.165881822178785,
+    -6.720796091850626e-05,
+    2.0919448232086704e-08
+   ],
+   "cpFitMaxRelErr": 0.013659775534828661,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "C2H4",
+   "cas": "74-85-1",
+   "name": "Ethylene",
+   "family": "olefin",
+   "formula": "C2H4",
+   "atoms": {
+    "C": 2,
+    "H": 4
+   },
+   "MW": 28.05316,
+   "Tb": 169.378648434,
+   "Tc": 282.35,
+   "Pc": 5041800.0,
+   "omega": 0.0866,
+   "Hf298": 52560.0,
+   "Gf298": 68511.025,
+   "SG60": 0.33311241833734023,
+   "cp": [
+    13.821717389702155,
+    0.09949778877514184,
+    -5.228003675167328e-06,
+    1.7087305166926227e-09
+   ],
+   "cpFitMaxRelErr": 0.005952687218438411,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "C2H2",
+   "cas": "74-86-2",
+   "name": "Acetylene",
+   "family": "olefin",
+   "formula": "C2H2",
+   "atoms": {
+    "C": 2,
+    "H": 2
+   },
+   "MW": 26.03728,
+   "Tb": 189.00035,
+   "Tc": 308.3,
+   "Pc": 5988200.0,
+   "omega": 0.178,
+   "Hf298": 228320.0,
+   "Gf298": 210788.78,
+   "SG60": 0.42355600554092027,
+   "cp": [
+    22.787706128145157,
+    0.07640158894766262,
+    -8.396074913787133e-07,
+    2.870976905974878e-10
+   ],
+   "cpFitMaxRelErr": 0.00301366570978716,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "C3H8",
+   "cas": "74-98-6",
+   "name": "Propane",
+   "family": "paraffin",
+   "formula": "C3H8",
+   "atoms": {
+    "C": 3,
+    "H": 8
+   },
+   "MW": 44.09562,
+   "Tb": 231.03624791,
+   "Tc": 369.89,
+   "Pc": 4251200.0,
+   "omega": 0.1521,
+   "Hf298": -104390.0,
+   "Gf298": -24008.76000000004,
+   "SG60": 0.5071858569305435,
+   "cp": [
+    5.679320486972613,
+    0.2624142939428116,
+    -0.00012220527488372373,
+    3.8749770691374674e-08
+   ],
+   "cpFitMaxRelErr": 0.010083496847452002,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "C3H6",
+   "cas": "115-07-1",
+   "name": "Propylene",
+   "family": "olefin",
+   "formula": "C3H6",
+   "atoms": {
+    "C": 3,
+    "H": 6
+   },
+   "MW": 42.07974,
+   "Tb": 225.530871246,
+   "Tc": 364.211,
+   "Pc": 4555000.0,
+   "omega": 0.146,
+   "Hf298": 20370.0,
+   "Gf298": 62853.39349999999,
+   "SG60": 0.5225927928593138,
+   "cp": [
+    14.6340561467407,
+    0.18572727731479713,
+    -6.291789574555165e-05,
+    2.0347914964630062e-08
+   ],
+   "cpFitMaxRelErr": 0.008833400597516288,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "MA",
+   "cas": "74-99-7",
+   "name": "Methylacetylene (MAPD lump)",
+   "family": "olefin",
+   "formula": "C3H4",
+   "atoms": {
+    "C": 3,
+    "H": 4
+   },
+   "MW": 40.06386,
+   "Tb": 249.95,
+   "Tc": 402.38,
+   "Pc": 5626000.0,
+   "omega": 0.204,
+   "Hf298": 185830.0,
+   "Gf298": 194807.2965,
+   "SG60": 0.6273348174792527,
+   "cp": [
+    26.20367765397133,
+    0.12436453897459883,
+    -2.94347358112975e-05,
+    9.824063303431371e-09
+   ],
+   "cpFitMaxRelErr": 0.021211146982963256,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "iC4",
+   "cas": "75-28-5",
+   "name": "Isobutane",
+   "family": "paraffin",
+   "formula": "C4H10",
+   "atoms": {
+    "C": 4,
+    "H": 10
+   },
+   "MW": 58.1222,
+   "Tb": 261.401014643,
+   "Tc": 407.81,
+   "Pc": 3629000.0,
+   "omega": 0.184,
+   "Hf298": -135360.0,
+   "Gf298": -21776.775999999998,
+   "SG60": 0.5628304519713251,
+   "cp": [
+    9.925434040252098,
+    0.32992411287075907,
+    -0.0001305267392513962,
+    4.231843993831227e-08
+   ],
+   "cpFitMaxRelErr": 0.01364634889245064,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "nC4",
+   "cas": "106-97-8",
+   "name": "n-Butane",
+   "family": "paraffin",
+   "formula": "C4H10",
+   "atoms": {
+    "C": 4,
+    "H": 10
+   },
+   "MW": 58.1222,
+   "Tb": 272.659900526,
+   "Tc": 425.125,
+   "Pc": 3796000.0,
+   "omega": 0.201,
+   "Hf298": -125850.0,
+   "Gf298": -14968.015,
+   "SG60": 0.5842015004010382,
+   "cp": [
+    16.94366080361835,
+    0.30678693826814024,
+    -0.00011046747125426041,
+    3.574361832225768e-08
+   ],
+   "cpFitMaxRelErr": 0.010990988310286241,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "1C4=",
+   "cas": "106-98-9",
+   "name": "1-Butene",
+   "family": "olefin",
+   "formula": "C4H8",
+   "atoms": {
+    "C": 4,
+    "H": 8
+   },
+   "MW": 56.10632,
+   "Tb": 266.844062935,
+   "Tc": 419.29,
+   "Pc": 4005100.0,
+   "omega": 0.192,
+   "Hf298": -30.0,
+   "Gf298": 70846.21799999998,
+   "SG60": 0.6004359957259754,
+   "cp": [
+    17.278359700695628,
+    0.24256103936131973,
+    -4.9505404492914235e-05,
+    1.6128723936958272e-08
+   ],
+   "cpFitMaxRelErr": 0.006923270779637996,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "iC4=",
+   "cas": "115-11-7",
+   "name": "Isobutene",
+   "family": "olefin",
+   "formula": "C4H8",
+   "atoms": {
+    "C": 4,
+    "H": 8
+   },
+   "MW": 56.10632,
+   "Tb": 266.145792164,
+   "Tc": 418.09,
+   "Pc": 4009800.0,
+   "omega": 0.193,
+   "Hf298": -17600.0,
+   "Gf298": 57536.7815,
+   "SG60": 0.6006434954409378,
+   "cp": [
+    21.289554320949442,
+    0.2528154172900554,
+    -8.690971815236626e-05,
+    2.8447194192967524e-08
+   ],
+   "cpFitMaxRelErr": 0.01713685273767446,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "2C4=",
+   "cas": "624-64-6",
+   "name": "trans-2-Butene",
+   "family": "olefin",
+   "formula": "C4H8",
+   "atoms": {
+    "C": 4,
+    "H": 8
+   },
+   "MW": 56.10632,
+   "Tb": 274.029896572,
+   "Tc": 428.61,
+   "Pc": 4027300.0,
+   "omega": 0.21,
+   "Hf298": -11180.0,
+   "Gf298": 63095.12799999998,
+   "SG60": 0.6102996329491436,
+   "cp": [
+    24.411089625876933,
+    0.22750434498564098,
+    -5.1346111280923406e-05,
+    1.6793560802888555e-08
+   ],
+   "cpFitMaxRelErr": 0.00810400142211866,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "BD",
+   "cas": "106-99-0",
+   "name": "1,3-Butadiene",
+   "family": "olefin",
+   "formula": "C4H6",
+   "atoms": {
+    "C": 4,
+    "H": 6
+   },
+   "MW": 54.09044,
+   "Tb": 268.661415208,
+   "Tc": 425.135,
+   "Pc": 4305300.0,
+   "omega": 0.192,
+   "Hf298": 110000.0,
+   "Gf298": 150569.27049999998,
+   "SG60": 0.6273931742432317,
+   "cp": [
+    15.48978550433774,
+    0.22451372514371856,
+    -3.058299186581421e-05,
+    1.0271658862804553e-08
+   ],
+   "cpFitMaxRelErr": 0.020438385661123423,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "iC5",
+   "cas": "78-78-4",
+   "name": "Isopentane",
+   "family": "paraffin",
+   "formula": "C5H12",
+   "atoms": {
+    "C": 5,
+    "H": 12
+   },
+   "MW": 72.14878,
+   "Tb": 300.976374255,
+   "Tc": 460.35,
+   "Pc": 3378000.0,
+   "omega": 0.2274,
+   "Hf298": -153600.0,
+   "Gf298": -13824.298500000034,
+   "SG60": 0.6251955487254497,
+   "cp": [
+    18.99466295172225,
+    0.35846313514332734,
+    -7.700265079332822e-05,
+    2.5470129465507557e-08
+   ],
+   "cpFitMaxRelErr": 0.018408907720720596,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "nC5",
+   "cas": "109-66-0",
+   "name": "n-Pentane",
+   "family": "paraffin",
+   "formula": "C5H12",
+   "atoms": {
+    "C": 5,
+    "H": 12
+   },
+   "MW": 72.14878,
+   "Tb": 309.20934582,
+   "Tc": 469.7,
+   "Pc": 3367500.0,
+   "omega": 0.251,
+   "Hf298": -146900.0,
+   "Gf298": -8296.02800000002,
+   "SG60": 0.6312764420772917,
+   "cp": [
+    10.194312259925285,
+    0.4266350889923836,
+    -0.00020112292724347385,
+    6.340355167219352e-08
+   ],
+   "cpFitMaxRelErr": 0.009525667832469782,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "nC6",
+   "cas": "110-54-3",
+   "name": "n-Hexane",
+   "family": "paraffin",
+   "formula": "C6H14",
+   "atoms": {
+    "C": 6,
+    "H": 14
+   },
+   "MW": 86.17536,
+   "Tb": 341.865616634,
+   "Tc": 507.82,
+   "Pc": 3044100.0,
+   "omega": 0.3,
+   "Hf298": -166940.0,
+   "Gf298": 107.48199999993085,
+   "SG60": 0.6641474082543571,
+   "cp": [
+    14.205721167779435,
+    0.49951815678192857,
+    -0.00022838536179895102,
+    7.359448888197873e-08
+   ],
+   "cpFitMaxRelErr": 0.014572087460887343,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "MCP",
+   "cas": "96-37-7",
+   "name": "Methylcyclopentane",
+   "family": "naphthene",
+   "formula": "C6H12",
+   "atoms": {
+    "C": 6,
+    "H": 12
+   },
+   "MW": 84.15948,
+   "Tb": 344.95,
+   "Tc": 553.8,
+   "Pc": 4080000.0,
+   "omega": 0.239,
+   "Hf298": -106200.0,
+   "Gf298": 36464.774999999965,
+   "SG60": 0.7540103681749286,
+   "cp": [
+    -51.0566280962227,
+    0.6387114114222432,
+    -0.0003590931119563404,
+    7.532401118369648e-08
+   ],
+   "cpFitMaxRelErr": 0.03924108415665233,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "CH",
+   "cas": "110-82-7",
+   "name": "Cyclohexane",
+   "family": "naphthene",
+   "formula": "C6H12",
+   "atoms": {
+    "C": 6,
+    "H": 12
+   },
+   "MW": 84.15948,
+   "Tb": 353.864948368,
+   "Tc": 553.6,
+   "Pc": 4080500.0,
+   "omega": 0.2096,
+   "Hf298": -122080.0,
+   "Gf298": 33020.61149999997,
+   "SG60": 0.7837225712118193,
+   "cp": [
+    -52.16580677432128,
+    0.6298497190472,
+    -0.00035019556878716876,
+    1.0918286734363649e-07
+   ],
+   "cpFitMaxRelErr": 0.010479984718845307,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "nC7",
+   "cas": "142-82-5",
+   "name": "n-Heptane",
+   "family": "paraffin",
+   "formula": "C7H16",
+   "atoms": {
+    "C": 7,
+    "H": 16
+   },
+   "MW": 100.20194000000001,
+   "Tb": 371.550360483,
+   "Tc": 540.2,
+   "Pc": 2735730.0,
+   "omega": 0.349,
+   "Hf298": -187340.0,
+   "Gf298": 8625.050499999954,
+   "SG60": 0.6883855534712845,
+   "cp": [
+    20.586429989412974,
+    0.5589321810866409,
+    -0.0002460002749261974,
+    7.938779157451339e-08
+   ],
+   "cpFitMaxRelErr": 0.01400674453771266,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "MCH",
+   "cas": "108-87-2",
+   "name": "Methylcyclohexane",
+   "family": "naphthene",
+   "formula": "C7H14",
+   "atoms": {
+    "C": 7,
+    "H": 14
+   },
+   "MW": 98.18606,
+   "Tb": 374.009945965,
+   "Tc": 572.2,
+   "Pc": 3470000.0,
+   "omega": 0.234,
+   "Hf298": -154700.0,
+   "Gf298": 27618.72499999992,
+   "SG60": 0.7741453070242894,
+   "cp": [
+    -21.183271710402074,
+    0.6047292188310351,
+    -0.0002622163299103042,
+    8.494870834489387e-08
+   ],
+   "cpFitMaxRelErr": 0.027394632375937308,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "BZ",
+   "cas": "71-43-2",
+   "name": "Benzene",
+   "family": "aromatic",
+   "formula": "C6H6",
+   "atoms": {
+    "C": 6,
+    "H": 6
+   },
+   "MW": 78.11184,
+   "Tb": 353.218780053,
+   "Tc": 562.02,
+   "Pc": 4907277.0,
+   "omega": 0.211,
+   "Hf298": 83180.0,
+   "Gf298": 130019.36499999999,
+   "SG60": 0.884541124111815,
+   "cp": [
+    -34.74131458948028,
+    0.486583294282411,
+    -0.0003374908022407829,
+    1.0602544452109196e-07
+   ],
+   "cpFitMaxRelErr": 0.02118044829204075,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "TOL",
+   "cas": "108-88-3",
+   "name": "Toluene",
+   "family": "aromatic",
+   "formula": "C7H8",
+   "atoms": {
+    "C": 7,
+    "H": 8
+   },
+   "MW": 92.13842,
+   "Tb": 383.745753146,
+   "Tc": 591.75,
+   "Pc": 4126300.0,
+   "omega": 0.2657,
+   "Hf298": 50410.0,
+   "Gf298": 122449.00299999998,
+   "SG60": 0.871975844005828,
+   "cp": [
+    -25.676375478785904,
+    0.5287592419490535,
+    -0.000332063728713174,
+    1.0431565698725323e-07
+   ],
+   "cpFitMaxRelErr": 0.014186328739115012,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "EB",
+   "cas": "100-41-4",
+   "name": "Ethylbenzene",
+   "family": "aromatic",
+   "formula": "C8H10",
+   "atoms": {
+    "C": 8,
+    "H": 10
+   },
+   "MW": 106.16499999999999,
+   "Tb": 409.314225797,
+   "Tc": 617.12,
+   "Pc": 3622400.0,
+   "omega": 0.305,
+   "Hf298": 29900.0,
+   "Gf298": 130823.775,
+   "SG60": 0.8717264831974905,
+   "cp": [
+    -25.345754343656118,
+    0.6266836313126827,
+    -0.000397905003244303,
+    1.2518592745896276e-07
+   ],
+   "cpFitMaxRelErr": 0.015153427383665352,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "OX",
+   "cas": "95-47-6",
+   "name": "o-Xylene",
+   "family": "aromatic",
+   "formula": "C8H10",
+   "atoms": {
+    "C": 8,
+    "H": 10
+   },
+   "MW": 106.16499999999999,
+   "Tb": 417.521024789,
+   "Tc": 630.259,
+   "Pc": 3737500.0,
+   "omega": 0.312,
+   "Hf298": 19100.0,
+   "Gf298": 122110.825,
+   "SG60": 0.8849321331596902,
+   "cp": [
+    -15.881972657356796,
+    0.6021216180952201,
+    -0.0003788323163347889,
+    1.1866047609951438e-07
+   ],
+   "cpFitMaxRelErr": 0.014073095189032851,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "MX",
+   "cas": "108-38-3",
+   "name": "m-Xylene",
+   "family": "aromatic",
+   "formula": "C8H10",
+   "atoms": {
+    "C": 8,
+    "H": 10
+   },
+   "MW": 106.16499999999999,
+   "Tb": 412.214002577,
+   "Tc": 616.89,
+   "Pc": 3534600.0,
+   "omega": 0.326,
+   "Hf298": 17300.0,
+   "Gf298": 118939.335,
+   "SG60": 0.8689602731859072,
+   "cp": [
+    -18.714367977441132,
+    0.5865091051417006,
+    -0.00035564198619035856,
+    1.1272194605339557e-07
+   ],
+   "cpFitMaxRelErr": 0.022187102605479937,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "PX",
+   "cas": "106-42-3",
+   "name": "p-Xylene",
+   "family": "aromatic",
+   "formula": "C8H10",
+   "atoms": {
+    "C": 8,
+    "H": 10
+   },
+   "MW": 106.16499999999999,
+   "Tb": 411.470471826,
+   "Tc": 616.168,
+   "Pc": 3531500.0,
+   "omega": 0.324,
+   "Hf298": 18000.0,
+   "Gf298": 121434.198,
+   "SG60": 0.8658650276606097,
+   "cp": [
+    -20.30310595064645,
+    0.5917656331848334,
+    -0.00035395107298439405,
+    1.111007894256111e-07
+   ],
+   "cpFitMaxRelErr": 0.012613760872938345,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "SM",
+   "cas": "100-42-5",
+   "name": "Styrene",
+   "family": "aromatic",
+   "formula": "C8H8",
+   "atoms": {
+    "C": 8,
+    "H": 8
+   },
+   "MW": 104.14912,
+   "Tb": 418.45,
+   "Tc": 635.0,
+   "Pc": 3900000.0,
+   "omega": 0.3007,
+   "Hf298": 147900.0,
+   "Gf298": 214476.89499999996,
+   "SG60": 0.9097992159864275,
+   "cp": [
+    -41.280000233492636,
+    0.6649000004062946,
+    -0.0004655000002438467,
+    1.269000000952154e-07
+   ],
+   "cpFitMaxRelErr": 1.4889670108320552e-09,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "1C6=",
+   "cas": "592-41-6",
+   "name": "1-Hexene",
+   "family": "olefin",
+   "formula": "C6H12",
+   "atoms": {
+    "C": 6,
+    "H": 12
+   },
+   "MW": 84.15948,
+   "Tb": 336.55,
+   "Tc": 504.0,
+   "Pc": 3210000.0,
+   "omega": 0.2839,
+   "Hf298": -43500.0,
+   "Gf298": 86064.06399999997,
+   "SG60": 0.6788335191060396,
+   "cp": [
+    -8.26562706520262,
+    0.5598958545836364,
+    -0.00032930706763736867,
+    7.452705521758428e-08
+   ],
+   "cpFitMaxRelErr": 0.024965937314576678,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "HCl",
+   "cas": "7647-01-0",
+   "name": "Hydrogen chloride",
+   "family": "chlor",
+   "formula": "ClH",
+   "atoms": {
+    "Cl": 1,
+    "H": 1
+   },
+   "MW": 36.46094,
+   "Tb": 188.172607605,
+   "Tc": 324.68,
+   "Pc": 8313500.0,
+   "omega": 0.129,
+   "Hf298": -92173.0,
+   "Gf298": -95154.5,
+   "SG60": 0.8602089769144525,
+   "cp": [
+    29.640491710677885,
+    -0.0041164188959004035,
+    8.414603734936301e-06,
+    -2.6618112912316025e-09
+   ],
+   "cpFitMaxRelErr": 0.002418620291355869,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "Cl2",
+   "cas": "7782-50-5",
+   "name": "Chlorine",
+   "family": "chlor",
+   "formula": "Cl2",
+   "atoms": {
+    "Cl": 2
+   },
+   "MW": 70.906,
+   "Tb": 239.197637887,
+   "Tc": 416.8654,
+   "Pc": 7642400.0,
+   "omega": 0.07,
+   "Hf298": 0.0,
+   "Gf298": 0.0,
+   "SG60": 1.4231032441972986,
+   "cp": [
+    30.052279372248528,
+    0.015231368462587545,
+    -7.704227934028317e-06,
+    2.5922228061829795e-09
+   ],
+   "cpFitMaxRelErr": 0.013640843467050339,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "EDC",
+   "cas": "107-06-2",
+   "name": "1,2-Dichloroethane",
+   "family": "chlor",
+   "formula": "C2H4Cl2",
+   "atoms": {
+    "C": 2,
+    "H": 4,
+    "Cl": 2
+   },
+   "MW": 98.95916,
+   "Tb": 356.649574556,
+   "Tc": 561.6,
+   "Pc": 5226120.0,
+   "omega": 0.268,
+   "Hf298": -130090.0,
+   "Gf298": -74186.87500000001,
+   "SG60": 1.2603446113533174,
+   "cp": [
+    50.83733267158924,
+    0.10898252001166467,
+    -1.2632494038891301e-05,
+    3.4108614639951908e-09
+   ],
+   "cpFitMaxRelErr": 0.026181701401856147,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  },
+  {
+   "id": "VCM",
+   "cas": "75-01-4",
+   "name": "Vinyl chloride",
+   "family": "chlor",
+   "formula": "C2H3Cl",
+   "atoms": {
+    "C": 2,
+    "H": 3,
+    "Cl": 1
+   },
+   "MW": 62.49822,
+   "Tb": 259.443334914,
+   "Tc": 424.964,
+   "Pc": 5590300.0,
+   "omega": 0.161,
+   "Hf298": 22100.0,
+   "Gf298": 38498.24999999999,
+   "SG60": 0.9197671482645203,
+   "cp": [
+    21.04846031352192,
+    0.11679444036105179,
+    -2.4270880167164548e-05,
+    8.112224044976919e-09
+   ],
+   "cpFitMaxRelErr": 0.018560158273147116,
+   "cpRange": [
+    250.0,
+    1500.0
+   ],
+   "source": "R-CHEMICALS (thermo.Chemical defaults); Cp fitted to library recommended ideal-gas method"
+  }
+ ],
+ "kij": {
+  "H2|N2": 0.0711,
+  "H2|CO": 0.0919,
+  "H2|CO2": -0.1622,
+  "H2|CH4": -0.0044,
+  "H2|C2H6": -0.0781,
+  "H2|C2H4": 0.0633,
+  "H2|C3H8": -0.1311,
+  "H2|C3H6": -0.1037,
+  "H2|nC4": -0.397,
+  "H2|nC6": -0.03,
+  "H2|nC7": -0.1167,
+  "H2|TOL": -0.51,
+  "N2|O2": -0.0159,
+  "N2|Ar": -0.0004,
+  "N2|CO": 0.03,
+  "N2|CO2": -0.0122,
+  "N2|H2S": 0.1652,
+  "N2|NH3": 0.2193,
+  "N2|SO2": 0.08,
+  "N2|CH4": 0.0289,
+  "N2|C2H6": 0.0533,
+  "N2|C2H4": 0.0856,
+  "N2|C3H8": 0.0878,
+  "N2|C3H6": 0.09,
+  "N2|iC4": 0.1033,
+  "N2|nC4": 0.0711,
+  "N2|iC5": 0.0922,
+  "N2|nC5": 0.1,
+  "N2|nC6": 0.1496,
+  "N2|nC7": 0.1441,
+  "N2|BZ": 0.1641,
+  "O2|Ar": 0.0089,
+  "Ar|NH3": -0.18,
+  "Ar|CH4": 0.0152,
+  "CO|H2S": 0.0544,
+  "CO|CH4": 0.03,
+  "CO|C2H6": -0.0226,
+  "CO|C3H8": 0.0259,
+  "CO2|H2O": 0.0952,
+  "CO2|H2S": 0.0967,
+  "CO2|CH4": 0.0978,
+  "CO2|C2H6": 0.13,
+  "CO2|C2H4": 0.0541,
+  "CO2|C3H8": 0.1315,
+  "CO2|C3H6": 0.0933,
+  "CO2|iC4": 0.13,
+  "CO2|nC4": 0.1352,
+  "CO2|1C4=": 0.0593,
+  "CO2|iC5": 0.1219,
+  "CO2|nC5": 0.1252,
+  "CO2|nC6": 0.11,
+  "CO2|CH": 0.1052,
+  "CO2|nC7": 0.1,
+  "CO2|BZ": 0.0774,
+  "CO2|TOL": 0.1056,
+  "H2O|H2S": 0.0394,
+  "H2O|NH3": -0.2552,
+  "H2S|C2H6": 0.0952,
+  "H2S|C3H8": 0.0878,
+  "H2S|iC4": 0.0474,
+  "H2S|nC5": 0.063,
+  "SO2|CH4": 0.1356,
+  "SO2|BZ": 0.0015,
+  "COS|CH4": 0.0289,
+  "CH4|C2H6": -0.0059,
+  "CH4|C2H4": 0.0244,
+  "CH4|C3H8": 0.0119,
+  "CH4|C3H6": 0.033,
+  "CH4|iC4": 0.0256,
+  "CH4|nC4": 0.0185,
+  "CH4|iC5": -0.0056,
+  "CH4|nC5": 0.023,
+  "CH4|nC6": 0.04,
+  "CH4|CH": 0.0389,
+  "CH4|nC7": 0.03,
+  "CH4|BZ": 0.0807,
+  "CH4|TOL": 0.097,
+  "CH4|MX": 0.0844,
+  "C2H6|C2H4": 0.0078,
+  "C2H6|C3H8": 0.0011,
+  "C2H6|C3H6": 0.0089,
+  "C2H6|iC4": -0.0067,
+  "C2H6|nC4": 0.0089,
+  "C2H6|nC5": 0.0078,
+  "C2H6|nC6": -0.04,
+  "C2H6|CH": 0.0178,
+  "C2H6|nC7": 0.0033,
+  "C2H6|BZ": 0.0322,
+  "C2H4|C2H2": 0.0652,
+  "C2H4|nC4": 0.0922,
+  "C2H4|nC7": 0.0144,
+  "C2H4|BZ": 0.0311,
+  "C2H2|C3H6": -0.43,
+  "C3H8|C3H6": 0.0078,
+  "C3H8|iC4": -0.0078,
+  "C3H8|nC4": 0.0033,
+  "C3H8|iC5": 0.0111,
+  "C3H8|nC5": 0.0267,
+  "C3H8|nC6": 0.0007,
+  "C3H8|nC7": 0.0056,
+  "C3H8|BZ": 0.0233,
+  "C3H6|iC4": -0.0144,
+  "C3H6|1C4=": 0.0004,
+  "iC4|nC4": -0.0004,
+  "nC4|1C4=": 0.0007,
+  "nC4|BD": 0.0141,
+  "nC4|nC5": 0.0174,
+  "nC4|nC6": -0.0056,
+  "nC4|nC7": 0.0033,
+  "1C4=|BD": 0.0022,
+  "nC5|CH": 0.0037,
+  "nC5|nC7": 0.0074,
+  "nC5|BZ": 0.0189,
+  "nC6|CH": -0.0049,
+  "nC6|nC7": -0.0078,
+  "nC6|BZ": 0.0078,
+  "CH|BZ": 0.0126,
+  "CH|EDC": 0.073,
+  "nC7|BZ": 0.0011
+ },
+ "kijSource": "R-CHEMSEP-PR",
+ "kijPseudoRepresentative": {
+  "H2": {
+   "value": -0.1167,
+   "fromAlkaneCarbonNumber": 7
+  },
+  "H2S": {
+   "value": 0.0333,
+   "fromAlkaneCarbonNumber": 10
+  },
+  "CO2": {
+   "value": 0.1141,
+   "fromAlkaneCarbonNumber": 10
+  },
+  "N2": {
+   "value": 0.1122,
+   "fromAlkaneCarbonNumber": 10
+  },
+  "H2O": {
+   "value": 0.0,
+   "fromAlkaneCarbonNumber": null
+  },
+  "CH4": {
+   "value": 0.0411,
+   "fromAlkaneCarbonNumber": 10
+  }
+ }
+}

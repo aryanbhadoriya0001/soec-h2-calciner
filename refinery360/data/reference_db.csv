@@ -1,0 +1,40 @@
+id,source_id,area_or_equipment,parameter,value,units,confidence,status,tag,notes
+RD-001,R-CODATA,Constants,Molar gas constant R,8.314462618,J/(mol K),high,verified,L,Exact by 2019 SI definition
+RD-002,R-SI,Constants,Standard atmosphere,101325,Pa,high,verified,L,Definition
+RD-003,R-API-TDB,Units,US oil barrel,0.158987294928,m3,high,verified,L,42 US gal exactly; volume at 60 F reference for custody conventions
+RD-004,R-API-TDB,Crude characterisation,API gravity definition,API = 141.5/SG(60F) - 131.5,-,high,verified,L,Definition
+RD-005,R-API-TDB,Crude characterisation,Watson K definition,K = Tb^(1/3)/SG (Tb in degR),-,high,verified,L,Definition
+RD-006,R-PR-1976,Thermo,PR constants Omega_a and Omega_b,0.457235529 / 0.077796074 (exact; paper prints 0.45724 / 0.07780),-,high,verified,L,Exact algebraic values; EOS verified vs thermo PRMIX to 1e-7
+RD-007,R-SRK-1972,Thermo,SRK constants Omega_a and Omega_b,1/(9(2^(1/3)-1)) / (2^(1/3)-1)/3 (exact),-,high,verified,L,Verified vs thermo SRKMIX to 1e-7
+RD-008,PROJECT,Basis,Crude capacity,12,Mt/y,n/a,assumed,A,Illustrative design choice (D-003); not any named refinery
+RD-009,PROJECT,Basis,On-stream hours,8000,h/y,n/a,assumed,A,Illustrative (D-003)
+RD-010,R-GHK-2007,CDU,Furnace (heater) outlet temperature,about 340-370,degC,medium,estimated,L,Textbook-typical range; page reference to be checked
+RD-011,R-GHK-2007,CDU,Overhead pressure,about 1-2,barg,medium,estimated,L,Textbook-typical; to be checked
+RD-012,R-GHK-2007,VDU,Heater outlet temperature,about 390-430,degC,low,estimated,L,Depends on wet/dry design; to be checked
+RD-013,R-GHK-2007,VDU,Flash zone pressure,about 25-100,mmHg abs,low,estimated,L,Wide range by design type; to be checked
+RD-014,R-SADEGH-2012,FCC,Riser outlet temperature,about 495-550,degC,medium,estimated,L,Gasoline vs olefin mode spans the range; to be checked
+RD-015,R-SADEGH-2012,FCC,Regenerator dense bed temperature,about 650-760,degC,medium,estimated,L,To be checked
+RD-016,R-SADEGH-2012,FCC,Catalyst-to-oil ratio,about 4-10,kg/kg,medium,estimated,L,Result of heat balance in our model; range used for validity window only
+RD-017,R-SADEGH-2012,FCC,Riser vapour residence time,about 2-4,s,medium,estimated,L,To be checked
+RD-018,R-ANCHEYTA-1997,FCC,5-lump kinetic constants,from paper tables,various,medium,open,O,Enter from paper in Phase 7 with validity range; not entered yet
+RD-019,R-MEYERS-2004,Hydrocracker,Reactor pressure,about 100-200,bar,medium,estimated,L,To be checked
+RD-020,R-MEYERS-2004,Hydrocracker,LHSV,about 0.5-2,1/h,medium,estimated,L,To be checked
+RD-021,R-GHK-2007,Diesel HDT,Reactor pressure,about 40-90,bar,medium,estimated,L,Ultra-low-sulphur service at the high end; to be checked
+RD-022,R-GHK-2007,Naphtha HT,Reactor pressure,about 15-35,bar,medium,estimated,L,To be checked
+RD-023,R-MEYERS-2004,CCR reformer,Reactor inlet temperature,about 500-540,degC,medium,estimated,L,To be checked
+RD-024,R-MEYERS-2004,CCR reformer,Reactor pressure,about 3.5-5,bar,low,estimated,L,Low-pressure CCR designs; to be checked
+RD-025,R-ULLMANN-ETH,Steam cracker,Coil outlet temperature (naphtha),about 820-870,degC,medium,estimated,L,To be checked
+RD-026,R-ULLMANN-ETH,Steam cracker,Residence time,about 0.1-0.5,s,medium,estimated,L,Millisecond to conventional furnaces; to be checked
+RD-027,R-ULLMANN-ETH,Steam cracker,Dilution steam ratio (naphtha),about 0.4-0.6,kg steam/kg HC,medium,estimated,L,To be checked
+RD-028,R-SF-1977,Steam cracker,Ethane/propane molecular scheme constants,from paper tables,various,medium,open,O,Enter in Phase 9
+RD-029,R-GPSA,SRU,Claus 3-stage overall recovery,about 95-98,%,medium,estimated,L,Feed-gas dependent; TGTU raises it further; to be checked
+RD-030,R-GHK-2007,SMR,Reformer outlet temperature,about 800-900,degC,medium,estimated,L,To be checked
+RD-031,R-GHK-2007,SMR,Steam-to-carbon ratio,about 2.5-3.5,mol/mol,medium,estimated,L,To be checked
+RD-032,R-SOARES-2012,PE/PP,Gas-phase reactor temperature,about 70-100,degC,low,estimated,L,Below polymer softening; to be checked per process
+RD-033,R-GHK-2007,Delayed coker,Coke yield vs CCR correlation,coefficients from book,wt%,medium,open,O,Enter from source table in Phase 7/8
+RD-034,R-RIAZI-2005,Pseudo-components,Riazi-Daubert coefficients,from book tables,-,high,open,O,Enter from source tables and test against worked examples in Phase 3/4
+RD-035,W1,Reference complex (Jamnagar),Crude capacity and complexity,about 1.4 Mbbl/d; NCI 21.1,-,medium,reported,L,Company web page via search summary; primary page not yet read in full. Architecture reference only
+RD-036,W3,Reference complex (Panipat),Naphtha cracker ethylene capacity,857 kt/y at start; 947 kt/y after 2023,t/y,medium,reported,L,Company and trade-press pages via search summary. Architecture reference only
+RD-037,W4,Reference complex (Paradip),INDMAX capacity and LPG design yield,4.17 Mt/y; about 44 % LPG,-,medium,reported,L,Company press release via search summary. Architecture reference only
+RD-038,W4,Reference complex (Paradip),PP plant capacity,700 kt/y,t/y,medium,reported,L,Company page; earlier brochure says 680 kt/y. Architecture reference only
+RD-039,W5,Reference complex (HRRL Barmer),Crude and petrochemicals capacity,9 Mt/y crude; >2.4 Mt/y petrochemicals,t/y,medium,reported,L,Government press release via search summary. Architecture reference only
