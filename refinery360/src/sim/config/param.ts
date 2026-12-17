@@ -25,6 +25,8 @@ export function toSI(v: number, unit: string): number {
     case "%": return v / 100;
     case "wt%": return v / 100;
     case "vol%": return v / 100;
+    case "mol%": return v / 100;
+    case "kJ/kg/K": return v * 1e3;
     case "ppm": return v / 1e6;
     case "MW": return v * 1e6;
     case "kW": return v * 1e3;
