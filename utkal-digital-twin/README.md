@@ -4,8 +4,33 @@ An interactive, animated 3D digital twin of a Bayer-process alumina refinery, bu
 portfolio use. The process configuration is **inspired by** Hindalco's Utkal Alumina International Ltd
 (UAIL) refinery at Doraguda, Rayagada, Odisha, using **public information only**.
 
-> **Status: Phase 1 complete (research and process architecture), draft for engineer review.**
-> No application code yet. Phase 2 (detailed PFD data model and zoning) starts after review.
+> **Status: v0.3. Phase 1 docs complete; first working 3D refinery (Phase 3-4 foundation).**
+> Process simulation, control room and troubleshooting are not built yet (see `docs/06-roadmap.md`).
+
+## Run it
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # data integrity tests (Vitest)
+npm run build      # static site in dist/
+node scripts/smoke.mjs screenshots   # after build: browser smoke test + screenshots (needs Playwright)
+```
+Needs a desktop browser with WebGL 2.
+
+## What works now (v0.3)
+- Whole refinery site from the Phase 1 plot plan: red side, white side, utilities, residue stacking,
+  roads, fence, rail siding, 3-tier pipe racks with colour-coded pipelines.
+- About 50 equipment items (over 120 units drawn) built from parameterised components: digesters,
+  flash tanks, decanters, deep-cone washers, precipitators, falling-film evaporators, gas suspension
+  calciner towers, ESPs, stacks, mills, stockpiles, stacker, bridge reclaimer, conveyors, cooling towers, silos.
+- Animation: bauxite on belts, rotating mills, rakes, agitators, cooling tower fans, travelling
+  stacker and reclaimer, stack and cooling tower plumes, calciner burner glow.
+- Process-flow mode: 16 animated stream paths (slurry, liquors, mud, hydrate, steam, condensate,
+  alumina, cooling water) with legend.
+- Click any equipment (in 3D or the left list) for its panel: function, working principle, streams,
+  instruments, failure effects, what process / mechanical / instrument engineers watch, public facts
+  and sources with basis tags.
+- Camera: orbit, pan, zoom, isometric overview, top view, smooth fly-to areas and equipment.
 
 ## What this model is, and is not
 - It **is** a technically reasonable, illustrative Bayer refinery whose *configuration* follows what
@@ -38,10 +63,13 @@ Source ids (P01, L03, ...) refer to `docs/references.md`.
 | 7 | `docs/07-learning-phase1.md` | Engineering lessons, worked calculations, questions, tasks |
 | - | `docs/references.md` | Source list |
 
-## Planned technology
-React + TypeScript + Vite, Three.js via React Three Fiber and Drei, Zustand state, Tailwind CSS,
-Recharts trends, a framework-free TypeScript simulation core in a Web Worker, and Vitest and Playwright tests.
-Details are in `docs/05-software-architecture.md`.
+## Code layout
+`src/data` plant definition (areas, equipment register, streams, sources, learning content) |
+`src/scene` Three.js rendering (React Three Fiber) | `src/ui` panels | `src/state` Zustand store |
+`tests` Vitest data tests | `scripts/smoke.mjs` browser smoke test.
+Stack: React 19, TypeScript, Vite, Three.js via React Three Fiber and Drei, Zustand, Tailwind CSS.
+The process simulator (Phase 7) will be a separate pure-TypeScript module in a Web Worker
+(`docs/05-software-architecture.md`).
 
 ## Confidentiality
 Public data and generic assumptions only. Do not add drawings, DCS screenshots, setpoints, tag lists,

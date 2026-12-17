@@ -1,0 +1,51 @@
+import type { FlowPath, StreamType } from './types';
+
+/** Process-stream colours (docs/04 section 6, layer 2). */
+export const STREAM_STYLE: Record<StreamType, { color: string; label: string; speed: number }> = {
+  bauxite: { color: '#c47a3a', label: 'Bauxite', speed: 10 },
+  slurry: { color: '#a0442a', label: 'Bauxite / digested slurry', speed: 8 },
+  spentLiquor: { color: '#8b5cf6', label: 'Spent (caustic) liquor', speed: 12 },
+  greenLiquor: { color: '#a3e635', label: 'Pregnant (green) liquor', speed: 12 },
+  mud: { color: '#7f1d1d', label: 'Red mud', speed: 5 },
+  hydrate: { color: '#f3e5ab', label: 'Hydrate slurry / hydrate', speed: 7 },
+  steam: { color: '#f8fafc', label: 'Steam', speed: 25 },
+  condensate: { color: '#38bdf8', label: 'Condensate', speed: 12 },
+  alumina: { color: '#ffffff', label: 'Calcined alumina', speed: 18 },
+  coolingWater: { color: '#14b8a6', label: 'Cooling water', speed: 12 },
+};
+
+/** Simplified routes in model coordinates [x, y, z] (m). Illustrative. */
+export const FLOW_PATHS: FlowPath[] = [
+  { id: 'F01', type: 'bauxite', label: 'Bauxite: overland conveyor to stockpile',
+    points: [[-1450, 9, -260], [-792, 9, -260], [-660, 7, -260], [-660, 7, -315]] },
+  { id: 'F02', type: 'bauxite', label: 'Bauxite: reclaimer to mills',
+    points: [[-560, 4, -200], [-455, 4, -200], [-455, 18, -142], [-455, 18, -110], [-414, 16, -110]] },
+  { id: 'F03', type: 'slurry', label: 'Mill slurry through PDS to digestion',
+    points: [[-404, 4, -110], [-380, 4, -110], [-380, 8, -110], [-362, 8, -110], [-362, 8, -160], [-330, 8, -160], [-330, 8, -68], [-300, 8, -68], [-300, 8, -100], [-250, 8, -100]] },
+  { id: 'F04', type: 'slurry', label: 'Digested slurry: digesters, flash train, blow-off, decanters',
+    points: [[-246, 26, -100], [-213, 26, -100], [-198, 19, -100], [-168, 19, -100], [-148, 15, -100], [-125, 10, -100], [-125, 10, -110], [-92, 10, -110], [-92, 9, -150], [-55, 9, -150]] },
+  { id: 'F05', type: 'greenLiquor', label: 'Green liquor: decanter overflow, security filters, PHE',
+    points: [[-55, 9, -150], [-55, 9, -118], [182, 9, -118], [182, 9, -38], [236, 9, -38], [246, 6, -38], [246, 6, 0], [118, 6, 0], [118, 6, 85]] },
+  { id: 'F06', type: 'hydrate', label: 'Precipitator cascade (liquor + growing hydrate)',
+    points: [[118, 6, 85], [104, 37, 85], [-95, 37, 85], [-95, 37, 170], [65, 37, 170], [84, 6, 170], [250, 6, 170], [250, 6, 98], [282, 24, 98]] },
+  { id: 'F07', type: 'hydrate', label: 'Product hydrate to calciners',
+    points: [[300, 24, 98], [345, 20, 98], [345, 20, 130], [389, 18, 130], [419, 45, 130], [432, 70, 130]] },
+  { id: 'F08', type: 'alumina', label: 'Calcined alumina to silos',
+    points: [[445, 6, 140], [540, 6, 140], [540, 44, 140], [606, 44, 135]] },
+  { id: 'F09', type: 'spentLiquor', label: 'Spent liquor to evaporation',
+    points: [[286, 6, 70], [252, 6, 70], [252, 6, 2], [-322, 6, 2], [-322, 6, 115], [-292, 6, 115]] },
+  { id: 'F10', type: 'spentLiquor', label: 'Strong liquor back to digestion heaters',
+    points: [[-292, 4, 70], [-318, 4, 70], [-318, 9, -2], [-296, 9, -2], [-296, 9, -100], [-284, 9, -100]] },
+  { id: 'F11', type: 'mud', label: 'Mud: decanter underflow through washers to filter presses',
+    points: [[-55, 2, -215], [-12, 2, -215], [-12, 2, -192], [140, 2, -192], [160, 2, -192], [160, 2, -330], [191, 2, -330]] },
+  { id: 'F12', type: 'mud', label: 'Filter cake to dry stacking',
+    points: [[236, 20, -362], [236, 20, -570], [215, 14, -620], [215, 14, -690]] },
+  { id: 'F13', type: 'steam', label: 'Steam: cogeneration to digestion',
+    points: [[-530, 14, 130], [-470, 14, 130], [-470, 13, -4], [-280, 13, -4], [-280, 13, -100]] },
+  { id: 'F14', type: 'steam', label: 'Steam: cogeneration to evaporation',
+    points: [[-530, 14, 170], [-470, 14, 170], [-470, 14, 115], [-296, 14, 115]] },
+  { id: 'F15', type: 'condensate', label: 'Condensate return to boilers',
+    points: [[-290, 2, 180], [-480, 2, 180], [-480, 2, 205], [-530, 2, 205]] },
+  { id: 'F16', type: 'coolingWater', label: 'Cooling water to interstage coolers',
+    points: [[170, 3, 268], [170, 3, 240], [118, 3, 240], [118, 3, 178]] },
+];

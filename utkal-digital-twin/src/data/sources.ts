@@ -1,0 +1,20 @@
+/** Short citations. Full list: docs/references.md. */
+export const SOURCES: Record<string, string> = {
+  P01: 'Aditya Birla Group, UAIL company profile',
+  P02: 'Hindalco, Utkal alumina refining page',
+  P03: 'Utkal Alumina EC compliance reports (MoEFCC file J-11011/753/2007-IA.II(I))',
+  P04: 'FLSmidth news 2019, Hindalco refinery expansion',
+  P05: 'GEA trade press 2020, evaporators for Utkal Alumina',
+  P07: 'Hindalco, Baphlimali bauxite mines page',
+  P10: 'TAKRAF, overland conveyor system India',
+  P12: 'ICSOBA 2024 AA04S, waste heat recovery in alumina digesters',
+  P13: 'ICSOBA 2021 AA17S, digital technology in Utkal expansion project',
+  P14: 'Hindalco bauxite residue presentation 2019 (attribution to confirm)',
+  P15: 'ICSOBA 2023 AA23, carbon footprint reduction in alumina calciners',
+  P16: 'ICSOBA 2024 AA29, calcination parameters in a gas suspension calciner',
+  S04: 'FLSmidth announcements 2009, grinding and mud washing orders',
+  S05: 'International Mining 2008, GSC and coal handling order',
+  S06: 'Filing summary, 2 x 2,500 t/d calciners',
+  L01: 'Ullmann\'s Encyclopedia, Aluminum Oxide',
+  L05: 'FLSmidth alumina calciner brochure',
+};
