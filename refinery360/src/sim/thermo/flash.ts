@@ -232,12 +232,13 @@ export function enthalpyOf(r: FlashResult): number {
   let H = 0;
   const n = m.sp.length;
   const hig = m.sp.map((s) => s.hig(T));
-  if (r.V > 0) {
+  const tiny = 1e-10 * Math.max(1e-300, r.V + r.L + r.Wfree);
+  if (r.V > tiny) {
     let s = 0; for (let i = 0; i < n; i++) s += r.y[i] * hig[i];
     const dep = m.eos.kind === "IDEAL" ? 0 : m.eos.props(r.y, T, P, "V").hdep;
     H += r.V * (s + dep);
   }
-  if (r.L > 0) {
+  if (r.L > tiny) {
     let s = 0; for (let i = 0; i < n; i++) s += r.x[i] * hig[i];
     let dep: number;
     if (m.eos.kind === "IDEAL") { dep = 0; for (let i = 0; i < n; i++) if (r.x[i] > 0) dep -= r.x[i] * latentIdeal(m.sp[i], T); }

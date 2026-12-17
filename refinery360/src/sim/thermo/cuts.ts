@@ -63,6 +63,20 @@ export function lkOmega(Tb: number, Tc: number, Pc: number): number {
   return (Math.log(101325 / Pc) - 5.92714 + 6.09648 / Tbr + 1.28862 * l - 0.169347 * t6) / (15.2518 - 15.6875 / Tbr - 13.4721 * l + 0.43577 * t6);
 }
 
+/**
+ * Kesler-Lee (1976) acentric factor (R-KL-1976): the vapour-pressure form (lkOmega) for Tbr <= 0.8 and the
+ * Watson-K form for heavy fractions, omega = -7.904 + 0.1352 Kw - 0.007465 Kw^2 + 8.359 Tbr + (1.408 - 0.01063 Kw)/Tbr,
+ * for Tbr > 0.8. The two are blended linearly over 0.78-0.82 to avoid a step.
+ */
+export function keslerLeeOmega(Tb: number, Tc: number, Pc: number, Kw: number): number {
+  const Tbr = Tb / Tc;
+  const heavy = () => -7.904 + 0.1352 * Kw - 0.007465 * Kw * Kw + 8.359 * Tbr + (1.408 - 0.01063 * Kw) / Tbr;
+  if (Tbr <= 0.78) return lkOmega(Tb, Tc, Pc);
+  if (Tbr >= 0.82) return heavy();
+  const w = (Tbr - 0.78) / 0.04;
+  return (1 - w) * lkOmega(Tb, Tc, Pc) + w * heavy();
+}
+
 export interface CutProps { Tb: number; H: number; SG: number; MW: number; Tc: number; Pc: number; omega: number; Kw: number; extrapolated: boolean }
 
 const cache = new Map<number, CutProps>();
@@ -74,9 +88,19 @@ export function cutProps(i: number, H: number): CutProps {
   const Tb = CUT_TB_K[i];
   const Hr = Math.round(H * 1e5) / 1e5;
   const SG = Math.max(0.6, Math.min(1.25, sgFromTbH(Tb, Hr)));
-  const MW = rd("MW", Tb, SG), Tc = rd("Tc", Tb, SG), Pc = rd("Pc", Tb, SG);
-  const omega = lkOmega(Tb, Tc, Pc);
-  const p: CutProps = { Tb, H: Hr, SG, MW, Tc, Pc, omega, Kw: Math.cbrt(Tb * 1.8) / SG, extrapolated: Tb > TB_FIT_MAX };
+  const MW = rd("MW", Tb, SG), Pc = rd("Pc", Tb, SG);
+  let Tc = rd("Tc", Tb, SG);
+  if (Tb > TB_FIT_MAX) {
+    // Beyond the fit range the power-law Tc drifts towards Tb (Tbr -> 1), which makes heavy residue absurdly
+    // volatile. Extrapolate the reduced boiling point instead, with the slope of the n-alkane series
+    // C20-C40 (Tbr 0.80 -> 0.90 over 617 -> 795 K, R-CHEMICALS), capped at 0.88. [A]
+    const TbrEdge = TB_FIT_MAX / rd("Tc", TB_FIT_MAX, SG);
+    const Tbr = Math.min(0.88, TbrEdge + 4.5e-4 * (Tb - TB_FIT_MAX));
+    Tc = Tb / Tbr;
+  }
+  const Kw = Math.cbrt(Tb * 1.8) / SG;
+  const omega = keslerLeeOmega(Tb, Tc, Pc, Kw);
+  const p: CutProps = { Tb, H: Hr, SG, MW, Tc, Pc, omega, Kw, extrapolated: Tb > TB_FIT_MAX };
   if (cache.size > 50000) cache.clear();
   cache.set(key, p);
   return p;
@@ -120,8 +144,12 @@ const ALK = C.alkaneTb.coef;
 /** Equivalent n-paraffin carbon number for a boiling point (inverse of the Kreglewski-Zwolinski-type fit). */
 export function carbonNumber(Tb: number): number {
   const [a, b, c] = ALK;
-  const t = Math.min(Tb, a - 1);
-  return Math.max(1, Math.pow((b - Math.log(a - t)) / c, 1.5));
+  const nOf = (t: number) => Math.max(1, Math.pow((b - Math.log(a - t)) / c, 1.5));
+  // the series fit has an asymptote at Tb = a; above 900 K continue linearly with the slope at 900 K [A]
+  const T1 = 900;
+  if (Tb <= T1) return nOf(Tb);
+  const slope = (nOf(T1) - nOf(T1 - 1));
+  return nOf(T1) + slope * (Tb - T1);
 }
 
 /**
@@ -136,8 +164,8 @@ const pw = (t: number, pts: [number, number][]) => {
   for (let k = 1; k < pts.length; k++) if (t <= pts[k][0]) return pts[k - 1][1] + ((t - pts[k - 1][0]) / (pts[k][0] - pts[k - 1][0])) * (pts[k][1] - pts[k - 1][1]);
   return pts[pts.length - 1][1];
 };
-export function zNaphthene(TbC: number): number { return pw(TbC, [[200, 0], [450, -4], [800, -10]]); }
-export function zAromatic(TbC: number): number { return pw(TbC, [[200, -6], [450, -18], [800, -40]]); }
+export function zNaphthene(TbC: number): number { return pw(TbC, [[200, 0], [450, -4], [800, -10], [1000, -16]]); }
+export function zAromatic(TbC: number): number { return pw(TbC, [[200, -6], [450, -18], [800, -40], [1000, -64]]); }
 
 function hFracFormula(n: number, z: number): number {
   const nh = Math.max(0.5, 2 * n + z);

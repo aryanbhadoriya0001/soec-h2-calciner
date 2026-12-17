@@ -41,21 +41,21 @@ export const CRUDES: CrudeAssay[] = [
     apiTarget: 38, sulphurWt: 0.4, nitrogenPpm: 900, vrCcrWt: 12, metalsPpm: 8, saltPTB: 8, bswVol: 0.2, tanMgKOH: 0.1,
     lightEnds: { CH4: 0.02, C2H6: 0.15, C3H8: 0.55, iC4: 0.35, nC4: 0.9, iC5: 0.8, nC5: 1.1 },
     tbp: [[36, 3.87], [70, 8.5], [100, 13.5], [150, 22], [200, 30], [250, 38], [300, 46], [370, 57], [450, 69], [550, 81], [650, 89], [800, 96], [1000, 100]],
-    pnaLight: [0.62, 0.28, 0.1], pnaHeavy: [0.38, 0.3, 0.32], refractorySHeavy: 0.55,
+    pnaLight: [0.62, 0.28, 0.1], pnaHeavy: [0.36, 0.3, 0.34], refractorySHeavy: 0.55,
   },
   {
     id: "MSO", name: "Illustrative Medium Sour", description: "Synthetic Middle-East-type medium sour crude (API about 31, 2.0 wt% S).",
     apiTarget: 31, sulphurWt: 2.0, nitrogenPpm: 1600, vrCcrWt: 20, metalsPpm: 45, saltPTB: 15, bswVol: 0.3, tanMgKOH: 0.15,
     lightEnds: { CH4: 0.01, C2H6: 0.1, C3H8: 0.45, iC4: 0.25, nC4: 0.7, iC5: 0.65, nC5: 0.9 },
     tbp: [[36, 3.06], [70, 6.5], [100, 10.5], [150, 17.5], [200, 24.5], [250, 31.5], [300, 38.5], [370, 49], [450, 60.5], [550, 73], [650, 82], [800, 92], [1000, 100]],
-    pnaLight: [0.55, 0.3, 0.15], pnaHeavy: [0.28, 0.27, 0.45], refractorySHeavy: 0.65,
+    pnaLight: [0.55, 0.3, 0.15], pnaHeavy: [0.24, 0.26, 0.5], refractorySHeavy: 0.65,
   },
   {
     id: "HSO", name: "Illustrative Heavy Sour", description: "Synthetic heavy sour crude (API about 22, 3.0 wt% S, high residue).",
     apiTarget: 22, sulphurWt: 3.0, nitrogenPpm: 3000, vrCcrWt: 24, metalsPpm: 180, saltPTB: 25, bswVol: 0.5, tanMgKOH: 0.6,
     lightEnds: { CH4: 0.005, C2H6: 0.05, C3H8: 0.25, iC4: 0.15, nC4: 0.4, iC5: 0.35, nC5: 0.5 },
     tbp: [[36, 1.705], [70, 3.8], [100, 6.2], [150, 10.5], [200, 15], [250, 20], [300, 25.5], [370, 35], [450, 46.5], [550, 60], [650, 71], [800, 85], [1000, 100]],
-    pnaLight: [0.45, 0.35, 0.2], pnaHeavy: [0.2, 0.25, 0.55], refractorySHeavy: 0.75,
+    pnaLight: [0.45, 0.35, 0.2], pnaHeavy: [0.15, 0.23, 0.62], refractorySHeavy: 0.75,
   },
 ];
 
@@ -93,17 +93,19 @@ const sShape = (TbC: number) => Math.pow(Math.max(0.05, (TbC + 50) / 400), 2.2);
 const nShape = (TbC: number) => (TbC < 250 ? 0.02 : Math.exp((TbC - 250) / 150)); // nitrogen concentrates in heavy ends
 const ccrShape = (TbC: number) => (TbC < 450 ? 0 : Math.pow((TbC - 450) / 400, 1.5)); // CCR appears above ~450 C
 const metShape = (TbC: number) => (TbC < 500 ? 0 : Math.pow((TbC - 500) / 300, 2)); // Ni+V in residue
-const refrShare = (TbC: number, heavy: number) => (TbC < 200 ? 0.02 : TbC > 450 ? heavy : 0.02 + ((heavy - 0.02) * (TbC - 200)) / 250);
+const refrShare = (TbC: number, heavy: number) => (TbC < 150 ? 0.005 : TbC > 450 ? heavy : 0.005 + ((heavy - 0.005) * (TbC - 150)) / 300);
 
 function pnaAt(a: CrudeAssay, i: number, shift: number): [number, number, number] {
   const TbC = CUT_TB_K[i] - 273.15;
-  const f = Math.min(1, Math.max(0, (TbC - 100) / 500));
+  // linear trend from 100 C to 600 C, continued (at the same slope) into the residue up to 900 C [A]
+  const f = Math.min(1.6, Math.max(0, (TbC - 100) / 500));
   let P = a.pnaLight[0] + f * (a.pnaHeavy[0] - a.pnaLight[0]);
   let Nn = a.pnaLight[1] + f * (a.pnaHeavy[1] - a.pnaLight[1]);
   let A = a.pnaLight[2] + f * (a.pnaHeavy[2] - a.pnaLight[2]);
   // calibration shift moves mass between paraffins and aromatics
   A += shift; P -= shift;
-  if (P < 0.02) { Nn += P - 0.02; P = 0.02; }
+  if (P < 0.05) { Nn += P - 0.05; P = 0.05; }
+  if (Nn < 0.05) { A += Nn - 0.05; Nn = 0.05; }
   A = Math.min(0.9, Math.max(0.01, A));
   if (TbC < 75) { P += A - 0.01; A = 0.01; } // no aromatics boil below benzene (80 C)
   Nn = Math.max(0.02, Nn);
