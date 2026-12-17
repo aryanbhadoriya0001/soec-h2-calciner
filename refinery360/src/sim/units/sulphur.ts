@@ -64,7 +64,7 @@ function clausStage(g: Stream, T: number, sx: "S2" | "S8"): number {
 }
 
 export interface SulphurResult {
-  unit: UnitResult;
+  unit: UnitResult; co2Stack: number;
   sweetFuelGas: Stream; sulphur: number; so2Stack: number; strippedWater: Stream; tailGasStack: Stream;
   recovery: number; clausRecovery: number; stageConv: { stage: string; T: number; conv: number }[];
   amineCirc: number; acidGasS: number;
@@ -119,7 +119,22 @@ export function runSulphur(sourGases: Stream[], sourWaters: Stream[], ov?: Overr
   const sToStack = sTail * (1 - p.si("tgu"));
   const stack = new Stream("Incinerator stack (SRU)", 573.15, 1.02e5);
   stack.setD("SO2", (sToStack / MS) * comp("SO2").MW);
+  // Combustion side, closed by elements: every H leaves as H2O, C as CO2, N as N2 and the
+  // unrecovered S as SO2 (incinerator). Air supplies the O2 with 10 % excess [A].
+  const gasIn = new Stream("acid + SWS gas", 323.15, 1.7e5); gasIn.addFlows(acid).addFlows(swsGas);
+  const e = gasIn.elements();
+  const nC = (e.C ?? 0) / MW_ELEM.C, nH = (e.H ?? 0) / MW_ELEM.H, nN = (e.N ?? 0) / MW_ELEM.N, nOin = (e.O ?? 0) / MW_ELEM.O;
+  const nSO2 = sToStack / MS;
+  const o2Need = Math.max(0, (2 * nC + nH / 2 + 2 * nSO2 - nOin) / 2); // kmol/s O2
+  const air = new Stream("Combustion air (SRU + incinerator)", 298.15, 1.3e5);
+  air.setD("O2", 1.1 * o2Need * comp("O2").MW); air.setD("N2", 1.1 * o2Need * (79 / 21) * comp("N2").MW);
+  stack.setD("SO2", nSO2 * comp("SO2").MW);
+  stack.setD("CO2", nC * comp("CO2").MW);
+  stack.setD("H2O", (nH / 2) * comp("H2O").MW);
+  stack.setD("O2", 0.1 * o2Need * comp("O2").MW);
+  stack.setD("N2", air.dk("N2") + (nN / 2) * comp("N2").MW);
   const sulphur = r.sulphurKg; // kg/s liquid sulphur
+  const sulphurStream = new Stream("Liquid sulphur", 413.15, 1.5e5); sulphurStream.setD("S8", sulphur);
   const recovery = sulphur / Math.max(1e-12, sIn);
   if (recovery < 0.995 && sIn > 0) warnings.push({ where: "U-540", severity: "info", message: `Overall sulphur recovery ${(100 * recovery).toFixed(2)} %` });
   // ---- unit closure on the S balance (other species of the combustion side are bookkept in the SRU flue)
@@ -139,15 +154,14 @@ export function runSulphur(sourGases: Stream[], sourWaters: Stream[], ov?: Overr
   const sClose = Math.abs(sIn - sOut) / Math.max(1e-12, sIn);
   const unit = unitResult({
     id: "U-540", name: "Amine / SWS / Claus SRU / TGU",
-    inlets: { sour, sw }, outlets: { sweet, stripped, acidS: Stream.of("acid gas (S-bookkeeping)", 300, 1e5, {}), },
+    inlets: { sour, sw, air }, outlets: { sweet, stripped, sulphur: sulphurStream, stack },
     kpis, warnings,
     utilities: { steamLP: amineSteam + swsSteam, steamMP: 0, power: 30 * amineCirc * 1000, steamHP: -r.steamRaised },
     model: { name: "Claus equilibrium (S2 thermal, S8 catalytic) from DB dG; amine/SWS ratios", status: "code-verified", basis: "Equilibrium from component DB; amine and stripper ratios [A] (R-GPSA)" },
     profiles: { stages: r.stageConv },
   });
-  // the sulphur-side closure is checked separately (the amine/SWS split moves H2S/NH3/CO2 to the SRU)
-  unit.balance = { massRel: unit.balance!.massRel, elementRel: sClose };
-  return { unit, sweetFuelGas: sweet, sulphur, so2Stack: stack.dk("SO2"), strippedWater: stripped, tailGasStack: stack, recovery, clausRecovery: r.clausRecovery, stageConv: r.stageConv, amineCirc, acidGasS: sIn };
+  if (sClose > 1e-8) warnings.push({ where: "U-540", severity: "warning", message: `Claus/TGU recycle sulphur closure ${sClose.toExponential(1)}` });
+  return { unit, co2Stack: stack.dk("CO2"), sweetFuelGas: sweet, sulphur, so2Stack: stack.dk("SO2"), strippedWater: stripped, tailGasStack: stack, recovery, clausRecovery: r.clausRecovery, stageConv: r.stageConv, amineCirc, acidGasS: sIn };
 }
 
 function claus(feed: Stream, p: ReturnType<typeof reader>) {

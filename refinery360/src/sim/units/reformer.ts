@@ -32,7 +32,7 @@ import { gasPlant, kpi, unitResult } from "./common";
 import type { UnitResult } from "../unitops/types";
 
 export const CCR_PARAMS: ParamSet = {
-  WAIT: P(515, "C", "A", "Reactor inlet temperature (all four reactors)", 470, 545),
+  WAIT: P(520, "C", "A", "Reactor inlet temperature (all four reactors)", 470, 545),
   Preactor: P(3.5, "bar", "A", "Average reactor pressure (CCR: low pressure)", 2.5, 25),
   H2HC: P(2.5, "mol/mol", "A", "Recycle H2 to hydrocarbon molar ratio", 1, 8),
   LHSV: P(1.8, "1/h", "A", "Liquid hourly space velocity (total catalyst)", 0.8, 4),

@@ -104,7 +104,8 @@ export function runCoker(feed: Stream, ov?: Overrides): CokerResult {
     cuts.forEach((i) => {
       const f = 1 / cuts.length;
       const c = C * f, h = H * f;
-      s.m[i] = c + h + sM * f + nM * f; s.h[i] = h; s.s1[i] = sM * f * 0.5; s.s2[i] = sM * f * 0.5; s.n[i] = nM * f;
+      const rf = key === "N" ? 0 : key === "L" ? 0.35 : 0.6; // refractory (DBT-type) share rises with boiling range [A]
+      s.m[i] = c + h + sM * f + nM * f; s.h[i] = h; s.s1[i] = sM * f * (1 - rf); s.s2[i] = sM * f * rf; s.n[i] = nM * f;
       s.ar[i] = (c + h) * ARO[key][0]; s.na[i] = (c + h) * ARO[key][1];
       if (key === "H") s.ccr[i] = (c + h) * 0.003;
     });

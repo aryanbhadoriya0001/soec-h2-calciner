@@ -206,7 +206,8 @@ export function runFcc(feedIn: Stream, ov?: Overrides): FccResult {
         const c = C * f, h = H * f;
         s.m[i] = c + h; s.h[i] = h;
         s.ar[i] = (c + h) * ARO[key][0]; s.na[i] = (c + h) * ARO[key][1];
-        s.s1[i] = 0; s.s2[i] = (sMass * f); s.n[i] = nMass * f; s.m[i] += s.s2[i] + s.n[i];
+        const rf = key === "G" ? 0.3 : key === "LCO" ? 0.8 : 0.9; // thiophenes vs benzo/dibenzothiophenes [A]
+        s.s1[i] = sMass * f * (1 - rf); s.s2[i] = sMass * f * rf; s.n[i] = nMass * f; s.m[i] += sMass * f + s.n[i];
       });
       return s;
     };

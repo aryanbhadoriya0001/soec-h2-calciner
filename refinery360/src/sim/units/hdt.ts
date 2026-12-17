@@ -10,7 +10,7 @@
  *   nitrogen     dN/dtau  = - a k3(T) f(Tb) N  pH2
  *   aromatics    dA/dtau  = - a k4(T) [A - x_eq (A + Nn)],   x_eq = 1 / (1 + K_sat(T) pH2^3)
  *                K_sat = exp(-dH/(R T) + dS/R), dH = -200 kJ/mol ring (3 H2 x ~ -65 kJ/mol, literature range) [L];
- *                dS chosen so x_eq = 0.25 at 350 C and 60 bar [A]  -> the well-known aromatics-saturation
+ *                dS chosen so x_eq = 0.2 at 370 C and 60 bar H2 [A]  -> the well-known aromatics-saturation
  *                maximum appears automatically as WABT rises (equilibrium limitation).
  *   cracking     dC/dtau  = - a k5(T) C  for cuts above the product range (light ends + wild naphtha)
  *   k(T) = k_ref exp(-E/R (1/T - 1/613.15 K));  f(Tb) = exp(-(Tb - 450 K)/250 K) (bigger molecules react slower) [A]
@@ -33,7 +33,7 @@ import { flashDrum } from "../unitops/basic";
 import { kpi, settle, unitResult } from "./common";
 import type { UnitResult } from "../unitops/types";
 
-export type HdtKind = "NHT" | "KHT" | "DHDT" | "VGOHT" | "HCU1";
+export type HdtKind = "NHT" | "KHT" | "DHDT" | "VGOHT" | "HCU1" | "GHDS";
 
 /** Shared kinetic parameters [A]. */
 export const HDT_KINETICS: ParamSet = {
@@ -53,11 +53,12 @@ export const HDT_KINETICS: ParamSet = {
 };
 
 const kindDefaults: Record<HdtKind, { WABT: number; P: number; LHSV: number; gasOil: number; cutLo: number; label: string; sSpec: number; washW: number; crackFromC: number }> = {
-  NHT: { WABT: 330, P: 30, LHSV: 3, gasOil: 150, cutLo: 25, label: "Naphtha hydrotreater", sSpec: 0.5, washW: 0, crackFromC: 999 },
+  NHT: { WABT: 336, P: 30, LHSV: 3, gasOil: 150, cutLo: 25, label: "Naphtha hydrotreater", sSpec: 0.5, washW: 0, crackFromC: 999 },
   KHT: { WABT: 335, P: 35, LHSV: 3, gasOil: 150, cutLo: 140, label: "Kerosene hydrotreater", sSpec: 50, washW: 3, crackFromC: 999 },
-  DHDT: { WABT: 360, P: 65, LHSV: 1.0, gasOil: 350, cutLo: 160, label: "Diesel hydrotreater (ULSD)", sSpec: 10, washW: 5, crackFromC: 330 },
-  VGOHT: { WABT: 385, P: 100, LHSV: 1.0, gasOil: 500, cutLo: 340, label: "VGO hydrotreater (FCC pretreat)", sSpec: 2500, washW: 5, crackFromC: 400 },
-  HCU1: { WABT: 380, P: 150, LHSV: 1.2, gasOil: 1000, cutLo: 0, label: "Hydrocracker pretreat", sSpec: 50, washW: 5, crackFromC: 400 },
+  DHDT: { WABT: 372, P: 65, LHSV: 0.8, gasOil: 350, cutLo: 160, label: "Diesel hydrotreater (ULSD)", sSpec: 10, washW: 5, crackFromC: 330 },
+  VGOHT: { WABT: 390, P: 100, LHSV: 1.0, gasOil: 500, cutLo: 340, label: "VGO hydrotreater (FCC pretreat)", sSpec: 2500, washW: 5, crackFromC: 400 },
+  GHDS: { WABT: 315, P: 20, LHSV: 4, gasOil: 300, cutLo: 25, label: "FCC gasoline selective HDS", sSpec: 10, washW: 0, crackFromC: 999 },
+  HCU1: { WABT: 390, P: 150, LHSV: 1.0, gasOil: 1000, cutLo: 0, label: "Hydrocracker pretreat", sSpec: 6000, washW: 5, crackFromC: 400 },
 };
 
 export function hdtParams(kind: HdtKind): ParamSet {
@@ -74,7 +75,7 @@ export function hdtParams(kind: HdtKind): ParamSet {
     nBeds: P(2, "-", "A", "Number of catalyst beds (quench between)", 1, 4),
     Tfeed: P(240, "C", "A", "Feed-effluent exchanger outlet (charge heater inlet)", 100, 380),
     cutLo: P(d.cutLo, "C", "A", "Product stripper / splitter cut point", 0, 400),
-    sSpec: P(d.sSpec, "ppm", "A", "Product sulphur specification", 0.1, 5000),
+    sSpec: P(d.sSpec, "ppm", "A", "Product sulphur specification", 0.1, 20000),
     heaterEff: P(85, "%", "A", "Charge heater efficiency", 60, 95),
   };
 }
@@ -99,7 +100,7 @@ function integrate(feed: Stream, T: number, pH2: number, Pbar: number, gasKmol: 
   const kT = (j: number) => r.k[j] * Math.exp((-r.E[j] / R) * (1 / T - 1 / 613.15));
   const k1 = kT(0), k2 = kT(1), k3 = kT(2), k4 = kT(3), k5 = kT(4);
   const dH = r.dHsat;
-  const lnK0 = (() => { const T0 = 623.15, x0 = 0.25, p0 = 60; return Math.log((1 - x0) / x0 / p0 ** 3) + dH / (R * T0); })();
+  const lnK0 = (() => { const T0 = 643.15, x0 = 0.2, p0 = 60; return Math.log((1 - x0) / x0 / p0 ** 3) + dH / (R * T0); })();
   const Ksat = Math.exp(-dH / (R * T) + lnK0);
   const xeq = 1 / (1 + Ksat * pH2 ** 3);
   const massLiq = feed.massCuts;
@@ -119,7 +120,9 @@ function integrate(feed: Stream, T: number, pH2: number, Pbar: number, gasKmol: 
       s1[i] *= Math.exp(-r.a * k1 * f1[i] * sq * inhS * dt);
       s2[i] *= Math.exp(-r.a * k2 * f2[i] * sq * inhS * inhN * dt);
       nn[i] *= Math.exp(-r.a * k3 * f3[i] * pH2 * dt);
-      const Aeq = xeq * pool[i];
+      // base-metal HDT catalysts do not dehydrogenate naphthenes appreciably: aromatics never exceed the feed value,
+      // so above the equilibrium crossover saturation simply stops (the known saturation maximum vs WABT)
+      const Aeq = Math.min(xeq * pool[i], feed.ar[i]);
       ar[i] = Aeq + (ar[i] - Aeq) * Math.exp(-r.a * k4 * f4[i] * dt);
       if (CUT_TB_K[i] >= crackFromK) cr[i] += (feed.m[i] - cr[i]) * (1 - Math.exp(-r.a * k5 * dt));
     }
@@ -253,6 +256,8 @@ export function runHdt(kind: HdtKind, id: string, feed: Stream, ov?: Overrides, 
   const stripDrum = flashDrum(`${id} stripper drum`, lightTop, 313.15, 6.5e5);
   const offgas = stripDrum.vap; offgas.name = `${id} off-gas`;
   const wild = stripDrum.liq; wild.name = `${id} wild naphtha`;
+  // stabiliser [A]: dissolved H2S, NH3 and C1-C2 leave the wild naphtha with the off-gas
+  for (const sp of ["H2S", "NH3", "H2", "CH4", "C2H6"]) { offgas.addD(sp, wild.dk(sp)); wild.setD(sp, 0); }
   const makeupTot = makeup.dk("H2");
 
   // ---- WABT needed for the sulphur specification (isothermal kinetics, Brent)

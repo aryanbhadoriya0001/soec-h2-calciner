@@ -25,7 +25,7 @@ import { streamEnthalpy } from "../thermo/flash";
 import { R } from "../core/constants";
 import { SimError, SimWarning } from "../core/errors";
 import { P, ParamSet, Overrides, reader } from "../config/param";
-import { Ledger, takeHydrocarbon, putHydrocarbon, putMolecule, mixH, saturate } from "./chem";
+import { Ledger, takeHydrocarbon, putHydrocarbon, putMolecule, mixH, saturate, hds, hdn } from "./chem";
 import { runHdt } from "./hdt";
 import { buildProducts, simpleSplitter } from "./fractionator";
 import { kpi, settle, unitResult, gasPlant } from "./common";
@@ -100,6 +100,8 @@ function crack(feed: Stream, T: number, tau: number, p: ReturnType<typeof reader
   // gas: hydrocracking gives mostly C3/C4 (iso-rich), little C1/C2 [A]
   L.h2 += putMolecule(out, "CH4", 0.04 * Cgas) + putMolecule(out, "C2H6", 0.08 * Cgas) + putMolecule(out, "C3H8", 0.33 * Cgas)
     + putMolecule(out, "iC4", 0.35 * Cgas) + putMolecule(out, "nC4", 0.20 * Cgas);
+  // the cracking catalyst also desulphurises / denitrogenates what stage 1 left [A]
+  for (let i = 0; i < NCUT; i++) { hds(out, i, "s1", out.s1[i] * 0.99, L); hds(out, i, "s2", out.s2[i] * 0.97, L); hdn(out, i, out.n[i] * 0.95, L); }
   // residual aromatic saturation
   const sat = p.si("aroSat");
   for (let i = 0; i < NCUT; i++) if (out.ar[i] > 0) saturate(out, i, out.ar[i] * sat, L);
