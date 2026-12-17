@@ -119,7 +119,7 @@ export function flashPT(s: Stream | Mixture, T: number, P: number, kind: EosKind
   const ow: number[] = [];
   for (let i = 0; i < n; i++) if (i !== m.iw) ow.push(i);
   const Wz = m.iw >= 0 ? z[m.iw] : 0;
-  let K = kInit && kInit.length === n ? Float64Array.from(kInit) : Float64Array.from(m.sp.map((sp) => wilsonK(T, P, sp.Tc, sp.Pc, sp.omega)));
+  let K: Float64Array = kInit && kInit.length === n ? Float64Array.from(kInit) : Float64Array.from(m.sp.map((sp) => wilsonK(T, P, sp.Tc, sp.Pc, sp.omega)));
   const x = new Float64Array(n), y = new Float64Array(n);
   let beta = 0, Wfree = 0, it = 0;
   const psw = m.iw >= 0 ? psatWater(T) : 0;

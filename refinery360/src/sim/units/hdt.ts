@@ -24,7 +24,7 @@ import { IDX } from "../thermo/db";
 import { CUT_TB_K, NCUT, familyH } from "../thermo/cuts";
 import { flashPT, flashPH, streamEnthalpy } from "../thermo/flash";
 import { R } from "../core/constants";
-import { brent, rk4Step } from "../core/numerics";
+import { brent } from "../core/numerics";
 import { SimError, SimWarning } from "../core/errors";
 import { P, ParamSet, Overrides, reader } from "../config/param";
 import { Ledger, hds, hdn, saturate, takeHydrocarbon, putHydrocarbon, putMolecule, mixH } from "./chem";

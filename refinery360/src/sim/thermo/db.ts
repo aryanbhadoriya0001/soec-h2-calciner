@@ -23,7 +23,7 @@ export interface Component {
 
 interface RawComp { id: string; name: string; cas: string; family: string; formula: string; atoms: Record<string, number>; MW: number; Tb: number | null; Tc: number | null; Pc: number | null; omega: number | null; Hf298: number; Gf298: number; SG60: number | null; cp: number[] }
 
-export const COMPONENTS: Component[] = (raw.components as RawComp[]).map((c) => ({ ...c, cp: c.cp as [number, number, number, number] }));
+export const COMPONENTS: Component[] = (raw.components as unknown as RawComp[]).map((c) => ({ ...c, cp: c.cp as [number, number, number, number] }));
 export const COMP_IDS = COMPONENTS.map((c) => c.id);
 export const ND = COMPONENTS.length;
 export const IDX: Record<string, number> = Object.fromEntries(COMP_IDS.map((id, i) => [id, i]));

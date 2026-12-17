@@ -15,7 +15,7 @@ describe("numerics", () => {
   });
   it("rk4 global error is fourth order (halving h cuts error ~16x)", () => {
     const f = (_t: number, y: Float64Array) => Float64Array.from([-y[0]]);
-    const run = (h: number) => { let y = Float64Array.from([1]); for (let t = 0; t < 1 - 1e-12; t += h) y = rk4Step(f, t, y, h); return Math.abs(y[0] - Math.exp(-1)); };
+    const run = (h: number) => { let y: Float64Array = Float64Array.from([1]); for (let t = 0; t < 1 - 1e-12; t += h) y = rk4Step(f, t, y, h); return Math.abs(y[0] - Math.exp(-1)); };
     const ratio = run(0.1) / run(0.05);
     expect(ratio).toBeGreaterThan(14); expect(ratio).toBeLessThan(18);
   });
