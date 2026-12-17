@@ -115,8 +115,12 @@ export interface CduVduResult {
   frac: { cdu: FracResult; vdu: FracResult };
   hx: HxDuty[];
   CIT: number; desalterT: number;
+  /** Stream data for pinch analysis: enthalpy tables h(T) (J/kg) sampled from the rigorous tables used above. */
+  pinch: PinchStreamData[];
   whyVacuum: { liftVac: number; Tvac: number; Tatm: number; Patm: number; crackOnset: number };
 }
+
+export interface PinchStreamData { name: string; kind: "hot" | "cold"; m: number; Ts: number; Tt: number; T: number[]; h: number[] }
 
 /** Desalter salt removal efficiency vs temperature [A]: parabolic around the optimum, floor at 55 %. */
 export function desalterEfficiency(T: number, effMax: number, Topt: number): number {
@@ -391,5 +395,21 @@ export function runCduVdu(crude: Stream, ovC?: Overrides, ovV?: Overrides, state
     model: { name: "epsilon-NTU network on rigorous enthalpy tables", status: "code-verified", basis: "Kays-London 1-2 shell; areas and U [A]" },
     profiles: { exchangers: duties },
   });
-  return { cdu, vdu, preheat, products: prod, frac: { cdu: fc, vdu: fv }, hx: duties, CIT, desalterT, whyVacuum: { liftVac, Tvac: fv.Tfz, Tatm: atmT, Patm: c.si("Pflash"), crackOnset: v.si("crackOnset") } };
+  // ---------------------------------------------------------------- pinch stream data (hot: rundowns, pumparounds, VR; cold: crude to COT)
+  const sample = (f: (T: number) => number, Ta: number, Tb: number) => { const lo = Math.min(Ta, Tb), hi = Math.max(Ta, Tb); const T: number[] = []; for (let x = lo; x < hi; x += 5) T.push(x); T.push(hi); return { T, h: T.map(f) }; };
+  const pinch: PinchStreamData[] = [];
+  const vrOut = Math.min(...duties.filter((d) => d.hot === "vr1" || d.hot === "vr2").map((d) => d.ThOut), vr.T);
+  const tgt: Record<string, number> = { kero: Tsto, diesel: Tsto, vr1: Math.min(473.15, vrOut) };
+  for (const [k, hs] of Object.entries(hotStreams)) {
+    if (hs.s.mass <= 0 || !tables[k]) continue;
+    const Tt = hs.Tmin ?? tgt[k] ?? Tsto;
+    if (hs.s.T - Tt < 5) continue;
+    pinch.push({ name: hs.s.name, kind: "hot", m: hs.s.mass, Ts: hs.s.T, Tt, ...sample((T) => tables[k].hAt(T), Tt, hs.s.T) });
+  }
+  {
+    const COTk = c.si("COT"), T1 = 470, off = tabCold.hAt(T1) - tabHotCrude.hAt(T1);
+    const hCold = (T: number) => (T <= T1 ? tabCold.hAt(T) : T <= CIT ? tabHotCrude.hAt(T) + off : tabHotCrude.hAt(CIT) + off + (cduFurnace / crudeWet.mass) * (T - CIT) / (COTk - CIT));
+    pinch.push({ name: "Crude (tank to COT)", kind: "cold", m: crudeWet.mass, Ts: Tcrude, Tt: COTk, ...sample(hCold, Tcrude, COTk) });
+  }
+  return { cdu, vdu, preheat, products: prod, frac: { cdu: fc, vdu: fv }, hx: duties, CIT, desalterT, pinch, whyVacuum: { liftVac, Tvac: fv.Tfz, Tatm: atmT, Patm: c.si("Pflash"), crackOnset: v.si("crackOnset") } };
 }

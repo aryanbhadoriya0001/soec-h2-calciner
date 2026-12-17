@@ -26,7 +26,7 @@ const be = (id: string, label: string, p: number): FtNode => ({ id, label, p });
 
 export const SCENARIOS: Scenario[] = [
   {
-    id: "cduFurnace", title: "CDU furnace performance deterioration", area: "U-100", sankeyNode: "CDU/VDU", category: "equipment",
+    id: "cduFurnace", title: "CDU furnace performance deterioration", area: "CDU", sankeyNode: "CDU/VDU", category: "equipment",
     initiatingEvent: "The CDU furnace H-101 transfers less of the fuel's heat to the crude (efficiency falls from about 88 % to about 72 %).",
     equipment: ["H-101", "FV-102", "TIC-101"], watch: ["TI-101", "FI-102", "XI-114", "TIC-101.OP"],
     steady: (b) => ov(b, "CDU", { heaterEff: 75 }), steadyNote: "Steady state re-run with CDU furnace efficiency 75 % (same COT).",
@@ -50,7 +50,7 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   {
-    id: "desalter", title: "Desalter efficiency reduction", area: "U-100", sankeyNode: "CDU/VDU", category: "equipment",
+    id: "desalter", title: "Desalter efficiency reduction", area: "CDU", sankeyNode: "CDU/VDU", category: "equipment",
     initiatingEvent: "The desalter V-101 removes less salt (for example a poor emulsion, low wash water or grid problems).",
     equipment: ["V-101", "LIC-103", "E-104"], watch: ["AI-104", "AI-107", "LI-103", "TI-103"],
     steady: (b) => ov(b, "CDU", { desaltEffMax: 70 }), steadyNote: "Steady state re-run with maximum desalting efficiency 70 %.",
@@ -68,7 +68,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "V-101 desalter", mode: "Low salt removal", effect: "Overhead corrosion, exchanger fouling", cause: "Emulsion / temperature", S: 7, O: 4, D: 4, detection: "Salt analyser, overhead chloride" }],
   },
   {
-    id: "flooding", title: "Distillation column flooding tendency", area: "U-100", sankeyNode: "CDU/VDU", category: "process",
+    id: "flooding", title: "Distillation column flooding tendency", area: "CDU", sankeyNode: "CDU/VDU", category: "process",
     initiatingEvent: "Tray capacity of the CDU column falls (fouled or damaged trays), so the same vapour load comes closer to flooding.",
     equipment: ["C-101", "TIC-109"], watch: ["XI-108", "TI-109", "PI-112", "XI-105"],
     steady: (b) => ({ crudeRate: b.config.crudeRate * 0.926 }), steadyNote: "Steady state at the crude rate that restores an 85 % flood margin with 15 % less tray capacity (throughput cost).",
@@ -81,7 +81,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "C-101 trays", mode: "Fouling / damage", effect: "Capacity loss, off-spec cuts", cause: "Salts, upsets", S: 6, O: 4, D: 5, detection: "dP trend, gamma scan" }],
   },
   {
-    id: "preheatFouling", title: "Heat exchanger fouling (preheat train)", area: "U-100", sankeyNode: "CDU/VDU", category: "equipment",
+    id: "preheatFouling", title: "Heat exchanger fouling (preheat train)", area: "CDU", sankeyNode: "CDU/VDU", category: "equipment",
     initiatingEvent: "Fouling resistance builds up in the crude preheat exchangers E-101..E-108 (accelerated for training).",
     equipment: ["E-101", "E-104", "E-108", "H-101"], watch: ["TI-102", "FI-102", "TI-101"],
     steady: () => ({ cduFouling: 4 }), steadyNote: "Steady state re-run with all preheat fouling resistances at 4 x design.",
@@ -94,7 +94,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "E-104..E-108", mode: "Fouling", effect: "Energy loss, hydraulic limit", cause: "Crude chemistry, velocity", S: 5, O: 7, D: 3, detection: "U monitoring" }],
   },
   {
-    id: "pumpWear", title: "Pump degradation (crude charge)", area: "U-100", sankeyNode: "CDU/VDU", category: "equipment",
+    id: "pumpWear", title: "Pump degradation (crude charge)", area: "CDU", sankeyNode: "CDU/VDU", category: "equipment",
     initiatingEvent: "The crude charge pump loses head (impeller and wear-ring wear).",
     equipment: ["P-101A", "FV-100", "FIC-100"], watch: ["FI-100", "FIC-100.OP", "FV-100.POS"],
     steady: (b) => ({ crudeRate: b.config.crudeRate * 0.91 }), steadyNote: "Steady state at the reduced throughput the worn pump can deliver.",
@@ -120,7 +120,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "K-331", mode: "Capacity loss", effect: "Off-spec diesel", cause: "Valves/fouling", S: 7, O: 4, D: 4, detection: "Flow, efficiency monitoring" }],
   },
   {
-    id: "blowerDeg", title: "Compressor deterioration (FCC main air blower)", area: "U-200", sankeyNode: "VGO (FCC)", category: "equipment",
+    id: "blowerDeg", title: "Compressor deterioration (FCC main air blower)", area: "FCC", sankeyNode: "VGO (FCC)", category: "equipment",
     initiatingEvent: "Main air blower K-201 capacity falls by about 20 %.",
     equipment: ["K-201", "R-202"], watch: ["FI-202", "FIC-202.OP", "AI-203", "XI-207", "TI-204"],
     steady: (b) => ov(b, "FCC", { ROT: 515 }), steadyNote: "Steady state at a lower riser temperature (515 C), one way to reduce coke make within the air limit.",
@@ -133,7 +133,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "K-201", mode: "Capacity loss", effect: "Feed/severity limit", cause: "Fouling", S: 7, O: 3, D: 3, detection: "Air flow vs IGV" }],
   },
   {
-    id: "fccActivity", title: "FCC catalyst activity reduction", area: "U-200", sankeyNode: "VGO (FCC)", category: "process",
+    id: "fccActivity", title: "FCC catalyst activity reduction", area: "FCC", sankeyNode: "VGO (FCC)", category: "process",
     initiatingEvent: "Equilibrium catalyst activity falls by about 25 % (metals, hydrothermal deactivation, low fresh catalyst addition).",
     equipment: ["R-201", "R-202"], watch: ["XI-206", "TI-204", "FI-209", "XI-207"],
     steady: (b) => ov(b, "FCC", { activity: 75 }), steadyNote: "Steady state re-run with relative catalyst activity 75 %.",
@@ -146,7 +146,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "FCC catalyst", mode: "Activity loss", effect: "Yield loss", cause: "Metals/steam", S: 6, O: 5, D: 3, detection: "E-cat analysis" }],
   },
   {
-    id: "h2Constraint", title: "Hydrogen supply constraint", area: "U-700", sankeyNode: "Gas oil (DHDT)", category: "utility",
+    id: "h2Constraint", title: "Hydrogen supply constraint", area: "U-510", sankeyNode: "Gas oil (DHDT)", category: "utility",
     initiatingEvent: "The hydrogen plant (SMR) cannot exceed about 69 % of its usual output.",
     equipment: ["U-500", "PIC-701", "R-331"], watch: ["PI-701", "FI-702", "XI-707", "AI-336", "AI-333"],
     steady: (b) => ({ smrMaxH2: 0.69 * b.h2.smr }), steadyNote: "Steady state with the SMR capped: the H2 shortfall and the hydroprocessing feed that would have to be cut are reported.",
@@ -198,7 +198,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "Steam system", mode: "Low pressure", effect: "Vacuum loss, stripping loss", cause: "Supply < demand", S: 6, O: 3, D: 2, detection: "Header pressure" }],
   },
   {
-    id: "sensorDrift", title: "Instrument sensor failure (COT thermocouple drift)", area: "U-100", sankeyNode: "CDU/VDU", category: "instrument",
+    id: "sensorDrift", title: "Instrument sensor failure (COT thermocouple drift)", area: "CDU", sankeyNode: "CDU/VDU", category: "instrument",
     initiatingEvent: "The COT thermocouple TI-101 drifts low by about 5 K per hour; the controller fires harder to compensate.",
     equipment: ["TI-101", "H-101"], watch: ["TI-101", "XI-115", "FI-102", "XI-108"], instructor: ["XI-115"],
     steady: (b) => ov(b, "CDU", { COT: 386 }), steadyNote: "Steady state at the true COT reached after about 3 h of drift (386 C).",
@@ -211,7 +211,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "TI-101", mode: "Drift low", effect: "Over-firing, coking", cause: "TC aging", S: 7, O: 3, D: 7, detection: "Pass TI comparison" }],
   },
   {
-    id: "valveStiction", title: "Control valve malfunction (stiction)", area: "U-100", sankeyNode: "CDU/VDU", category: "instrument",
+    id: "valveStiction", title: "Control valve malfunction (stiction)", area: "CDU", sankeyNode: "CDU/VDU", category: "instrument",
     initiatingEvent: "Fuel gas valve FV-102 sticks and slips (packing friction): the loop starts to cycle.",
     equipment: ["FV-102", "FIC-102", "TIC-101"], watch: ["FI-102", "FV-102.POS", "FIC-102.OP", "TI-101"],
     steady: null, steadyNote: "No steady-state consequence: the cost is variability (operators must run further from constraints).",
@@ -237,7 +237,7 @@ export const SCENARIOS: Scenario[] = [
     fmea: [{ item: "TK-951", mode: "Overfill", effect: "Loss of containment (conceptual)", cause: "No outflow", S: 10, O: 2, D: 2, detection: "LAH, LAHH, SIS" }],
   },
   {
-    id: "feedChange", title: "Unexpected feed composition change (heavier, sourer crude)", area: "U-100", sankeyNode: "Crude", category: "feed",
+    id: "feedChange", title: "Unexpected feed composition change (heavier, sourer crude)", area: "CDU", sankeyNode: "Crude", category: "feed",
     initiatingEvent: "The crude blend becomes heavier and sourer (more heavy sour crude).",
     equipment: ["TK-crude", "V-101", "R-201", "R-331"], watch: ["AI-107", "XI-106", "TI-204", "AI-333", "TI-332"],
     steady: () => ({ slate: { LSW: 0.1, MSO: 0.4, HSO: 0.5 } }), steadyNote: "Steady state re-run with slate LSW 10 % / MSO 40 % / HSO 50 %.",

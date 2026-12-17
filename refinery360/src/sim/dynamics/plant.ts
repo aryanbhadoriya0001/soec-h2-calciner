@@ -2,8 +2,8 @@
  * Dynamic training plant (Layer 3 of the digital twin: control and monitoring).
  *
  * A reduced-order dynamic model of seven plant areas, connected the way the real plant is:
- *   U-100 CDU (charge, preheat, furnace, desalter, column, overhead)     U-200 FCC (first-principles heat/coke balance)
- *   U-330 Diesel hydrotreater (WABT, analyser, recycle compressor)        U-700 Hydrogen header (SMR, spill to fuel)
+ *   CDU (charge, preheat, furnace, desalter, column, overhead)        FCC (first-principles heat/coke balance)
+ *   U-330 Diesel hydrotreater (WABT, analyser, recycle compressor)        U-510 Hydrogen header (SMR, spill to fuel)
  *   U-900 HP steam header (boilers, users)                               U-910 Cooling water (tower, fans)
  *   U-950 Gasoline tank with 2oo3 high-level interlock (conceptual SIS demonstration)
  *
@@ -29,8 +29,8 @@ export type FaultId =
   | "h2Constraint" | "reactorTdev" | "cwDisturbance" | "steamDisturbance" | "sensorDrift" | "valveStiction" | "tankHigh" | "feedChange";
 
 export const AREAS: Record<string, string> = {
-  "U-100": "Crude distillation (CDU)", "U-200": "Fluid catalytic cracking (FCC)", "U-330": "Diesel hydrotreater",
-  "U-700": "Hydrogen header", "U-900": "HP steam header", "U-910": "Cooling water", "U-950": "Gasoline tank farm",
+  "CDU": "Crude distillation (CDU)", "FCC": "Fluid catalytic cracking (FCC)", "U-330": "Diesel hydrotreater",
+  "U-510": "Hydrogen header", "U-900": "HP steam header", "U-910": "Cooling water", "U-950": "Gasoline tank farm",
 };
 
 /** Operator handles: setpoints of boundary conditions (not controller setpoints, which live on the PIDs). */
@@ -68,15 +68,15 @@ export class DynamicPlant {
     this.inputs = { crudeSP: c.F0 * 3.6, fccFeed: cal.fcc.F * 3.6, fccTfeed: cal.fcc.Tfeed - 273.15, dhdtFeed: cal.dhdt.F0 * 3.6, twb: 24, fans: 8, shipPump: true, steamUserFactor: 1, resetTrip: false };
     // ---------- CDU
     const F0t = c.F0 * 3.6;
-    this.def("FI-100", "Crude charge", "t/h", 0, 2000, "U-100");
+    this.def("FI-100", "Crude charge", "t/h", 0, 2000, "CDU");
     this.pids["FIC-100"] = new Pid("FIC-100", { Kc: 0.4, Ti: 8, Td: 0 }, 0, 2000, F0t, 60);
     this.valves["FV-100"] = new Valve({ char: "linear", strokeTime: 20, failAction: "closed" }, 60);
     this.sensors["FI-100"] = new Sensor("FI-100", 0, 2000, 2, 0.001, F0t, 11);
     this.lags.crude = new Lag(5, F0t);
-    this.def("TI-102", "Furnace inlet temperature (CIT)", "degC", 150, 320, "U-100");
+    this.def("TI-102", "Furnace inlet temperature (CIT)", "degC", 150, 320, "CDU");
     this.lags.cit = new Lag(900, c.CIT0); this.sensors["TI-102"] = new Sensor("TI-102", 150, 320, 10, 0.0005, c.CIT0, 12);
-    this.def("TI-101", "Furnace coil outlet temperature (COT)", "degC", 300, 420, "U-100");
-    this.def("FI-102", "Furnace fuel gas", "t/h", 0, 40, "U-100");
+    this.def("TI-101", "Furnace coil outlet temperature (COT)", "degC", 300, 420, "CDU");
+    this.def("FI-102", "Furnace fuel gas", "t/h", 0, 40, "CDU");
     const fuel0 = (c.fired0 / 47e6) * 3.6; // t/h at LHV 47 MJ/kg [A]
     this.s.fuelMax = 2 * fuel0; this.s.fuel0 = fuel0;
     const x0 = 100 * (1 + Math.log(0.5) / Math.log(50));
@@ -87,63 +87,63 @@ export class DynamicPlant {
     this.sensors["FI-102"] = new Sensor("FI-102", 0, 40, 1, 0.001, fuel0, 13);
     this.sensors["TI-101"] = new Sensor("TI-101", 300, 420, 15, 0.0003, c.COT0, 14);
     this.lags.cot = new Lag(240, c.COT0); this.dts.cot = new DeadTime(20, h, c.COT0);
-    this.def("TI-103", "Desalter temperature", "degC", 80, 180, "U-100", "calc");
-    this.def("AI-104", "Desalter salt removal", "%", 0, 100, "U-100", "calc");
-    this.def("AI-107", "Overhead chloride (HCl indicator)", "ppm", 0, 200, "U-100", "calc");
-    this.def("LI-103", "Desalter water interface level", "%", 0, 100, "U-100");
+    this.def("TI-103", "Desalter temperature", "degC", 80, 180, "CDU", "calc");
+    this.def("AI-104", "Desalter salt removal", "%", 0, 100, "CDU", "calc");
+    this.def("AI-107", "Overhead chloride (HCl indicator)", "ppm", 0, 200, "CDU", "calc");
+    this.def("LI-103", "Desalter water interface level", "%", 0, 100, "CDU");
     this.s.desLevel = 50;
     this.pids["LIC-103"] = new Pid("LIC-103", { Kc: 2, Ti: 600, Td: 0 }, 0, 100, 50, 50, true);
     this.valves["LV-103"] = new Valve({ char: "linear", strokeTime: 15, failAction: "closed" }, 50);
     this.sensors["LI-103"] = new Sensor("LI-103", 0, 100, 3, 0.002, 50, 15);
-    this.def("XI-105", "Flash-zone vaporisation", "wt%", 30, 70, "U-100", "calc");
-    this.def("XI-106", "Atmospheric residue yield", "wt%", 30, 70, "U-100", "calc");
-    this.def("XI-108", "Column flooding approach (Souders-Brown)", "%", 40, 110, "U-100", "calc");
-    this.def("TI-109", "Column top temperature", "degC", 80, 150, "U-100");
+    this.def("XI-105", "Flash-zone vaporisation", "wt%", 30, 70, "CDU", "calc");
+    this.def("XI-106", "Atmospheric residue yield", "wt%", 30, 70, "CDU", "calc");
+    this.def("XI-108", "Column flooding approach (Souders-Brown)", "%", 40, 110, "CDU", "calc");
+    this.def("TI-109", "Column top temperature", "degC", 80, 150, "CDU");
     this.pids["TIC-109"] = new Pid("TIC-109", { Kc: 1.5, Ti: 400, Td: 0 }, 80, 150, c.Ttop0, 50, true); // more reflux -> lower T: direct acting
     this.valves["FV-109"] = new Valve({ char: "linear", strokeTime: 15, failAction: "open" }, 50);
     this.sensors["TI-109"] = new Sensor("TI-109", 80, 150, 20, 0.0005, c.Ttop0, 16);
     this.lags.ttop = new Lag(300, c.Ttop0); this.dts.ttop = new DeadTime(60, h, 50);
-    this.def("AI-110", "Naphtha end point (inferential)", "degC", 140, 200, "U-100", "calc");
-    this.def("TI-111", "Overhead drum temperature", "degC", 20, 90, "U-100");
+    this.def("AI-110", "Naphtha end point (inferential)", "degC", 140, 200, "CDU", "calc");
+    this.def("TI-111", "Overhead drum temperature", "degC", 20, 90, "CDU");
     this.lags.tdrum = new Lag(300, c.Tdrum0); this.sensors["TI-111"] = new Sensor("TI-111", 20, 90, 10, 0.001, c.Tdrum0, 17);
-    this.def("PI-112", "Overhead drum pressure", "bar", 0.5, 3.5, "U-100");
+    this.def("PI-112", "Overhead drum pressure", "bar", 0.5, 3.5, "CDU");
     this.pids["PIC-112"] = new Pid("PIC-112", { Kc: 3, Ti: 60, Td: 0 }, 0.5, 3.5, c.Pdrum0, 30, true); // vent valve opens on high P
     this.valves["PV-112"] = new Valve({ char: "linear", strokeTime: 10, failAction: "open" }, 30);
     this.sensors["PI-112"] = new Sensor("PI-112", 0.5, 3.5, 2, 0.001, c.Pdrum0, 18);
     this.lags.pdrum = new Lag(60, c.Pdrum0);
-    this.def("LI-113", "Overhead drum level", "%", 0, 100, "U-100");
+    this.def("LI-113", "Overhead drum level", "%", 0, 100, "CDU");
     this.s.drumLevel = 50;
     this.pids["LIC-113"] = new Pid("LIC-113", { Kc: 1.5, Ti: 900, Td: 0 }, 0, 100, 50, 50, true);
     this.valves["LV-113"] = new Valve({ char: "linear", strokeTime: 15, failAction: "closed" }, 50);
     this.sensors["LI-113"] = new Sensor("LI-113", 0, 100, 3, 0.002, 50, 19);
-    this.def("XI-150", "VDU flash-zone pressure", "mmHg", 10, 120, "U-100", "calc");
-    this.def("XI-151", "VGO yield (LVGO + HVGO)", "wt% of AR", 20, 70, "U-100", "calc");
-    this.def("XI-115", "COT, true value (instructor view)", "degC", 300, 420, "U-100", "calc");
-    this.def("XI-114", "Furnace efficiency (from fuel and duty)", "%", 50, 100, "U-100", "calc");
+    this.def("XI-150", "VDU flash-zone pressure", "mmHg", 10, 120, "CDU", "calc");
+    this.def("XI-151", "VGO yield (LVGO + HVGO)", "wt% of AR", 20, 70, "CDU", "calc");
+    this.def("XI-115", "COT, true value (instructor view)", "degC", 300, 420, "CDU", "calc");
+    this.def("XI-114", "Furnace efficiency (from fuel and duty)", "%", 50, 100, "CDU", "calc");
     // ---------- FCC
     const b = cal.fcc;
     this.fcc = new FccDynamic(b);
-    this.def("FI-200", "FCC feed", "t/h", 0, 400, "U-200");
-    this.def("TI-201", "Riser outlet temperature (ROT)", "degC", 480, 580, "U-200");
+    this.def("FI-200", "FCC feed", "t/h", 0, 400, "FCC");
+    this.def("TI-201", "Riser outlet temperature (ROT)", "degC", 480, 580, "FCC");
     this.pids["TIC-201"] = new Pid("TIC-201", { Kc: 2.5, Ti: 60, Td: 0 }, 480, 580, b.ROT - 273.15, 50);
     this.valves["TV-201"] = new Valve({ char: "linear", strokeTime: 15, failAction: "closed" }, 50);
     this.sensors["TI-201"] = new Sensor("TI-201", 480, 580, 5, 0.0005, b.ROT - 273.15, 21);
-    this.def("FI-202", "Regenerator air", "t/h", 0, 300, "U-200");
+    this.def("FI-202", "Regenerator air", "t/h", 0, 300, "FCC");
     this.s.airMax = 1.2 * b.air * 3.6;
     this.pids["FIC-202"] = new Pid("FIC-202", { Kc: 0.5, Ti: 10, Td: 0 }, 0, 300, b.air * 3.6, (100 * b.air * 3.6) / this.s.airMax);
     this.pids["FIC-202"].mode = "CAS";
     this.valves["IGV-202"] = new Valve({ char: "linear", strokeTime: 20, failAction: "open" }, (100 * b.air * 3.6) / this.s.airMax);
     this.sensors["FI-202"] = new Sensor("FI-202", 0, 300, 2, 0.002, b.air * 3.6, 22);
-    this.def("AI-203", "Flue gas excess O2", "mol%", 0, 10, "U-200");
+    this.def("AI-203", "Flue gas excess O2", "mol%", 0, 10, "FCC");
     this.pids["AIC-203"] = new Pid("AIC-203", { Kc: 1.0, Ti: 300, Td: 0 }, 0, 10, 100 * this.fcc.out.yO2, (100 * b.air * 3.6) / 300);
     this.sensors["AI-203"] = new Sensor("AI-203", 0, 10, 30, 0.003, 100 * this.fcc.out.yO2, 23); // analyser lag
-    this.def("TI-204", "Regenerator dense-bed temperature", "degC", 600, 800, "U-200");
+    this.def("TI-204", "Regenerator dense-bed temperature", "degC", 600, 800, "FCC");
     this.sensors["TI-204"] = new Sensor("TI-204", 600, 800, 10, 0.0005, b.Treg - 273.15, 24);
-    this.def("XI-205", "Catalyst-to-oil ratio", "kg/kg", 3, 12, "U-200", "calc");
-    this.def("XI-206", "Conversion (inferred)", "wt%", 40, 95, "U-200", "calc");
-    this.def("XI-207", "Coke on regenerated catalyst", "wt%", 0, 1, "U-200", "calc");
-    this.def("XI-208", "Coke make", "t/h", 0, 30, "U-200", "calc");
-    this.def("FI-209", "Catalyst circulation", "t/min", 0, 70, "U-200", "calc");
+    this.def("XI-205", "Catalyst-to-oil ratio", "kg/kg", 3, 12, "FCC", "calc");
+    this.def("XI-206", "Conversion (inferred)", "wt%", 40, 95, "FCC", "calc");
+    this.def("XI-207", "Coke on regenerated catalyst", "wt%", 0, 1, "FCC", "calc");
+    this.def("XI-208", "Coke make", "t/h", 0, 30, "FCC", "calc");
+    this.def("FI-209", "Catalyst circulation", "t/min", 0, 70, "FCC", "calc");
     this.lags.fccFeed = new Lag(30, b.F * 3.6); this.lags.fccTfeed = new Lag(600, b.Tfeed - 273.15);
     // ---------- DHDT
     const d = cal.dhdt;
@@ -170,20 +170,20 @@ export class DynamicPlant {
     const cons0 = h2.consumers.reduce((a, p) => a + p.kgps, 0);
     this.s.h2Excess0 = Math.max(0, prod0 - cons0);
     this.s.smrCap = 1.25 * h2.smr;
-    this.def("PI-701", "H2 header pressure", "bar", 10, 26, "U-700");
+    this.def("PI-701", "H2 header pressure", "bar", 10, 26, "U-510");
     this.s.Ph2 = 20;
     this.pids["PIC-701"] = new Pid("PIC-701", { Kc: 4, Ti: 900, Td: 0 }, 10, 26, 20, 80);
     this.sensors["PI-701"] = new Sensor("PI-701", 10, 26, 2, 0.0005, 20, 71);
     this.smrRamp = new RateLimit(100, 0.05); // %/s load ramp limit [A]
     this.lags.smr = new Lag(600, 100);
-    this.def("FI-702", "SMR hydrogen production", "t/h", 0, 12, "U-700");
-    this.def("XI-703", "SMR load", "%", 0, 125, "U-700", "calc");
+    this.def("FI-702", "SMR hydrogen production", "t/h", 0, 12, "U-510");
+    this.def("XI-703", "SMR load", "%", 0, 125, "U-510", "calc");
     this.pids["PIC-704"] = new Pid("PIC-704", { Kc: 5, Ti: 120, Td: 0 }, 10, 26, 21.5, 0, true);
     this.valves["PV-704"] = new Valve({ char: "linear", strokeTime: 5, failAction: "open" }, 0);
-    this.def("FI-704", "H2 spilled to fuel gas", "t/h", 0, 10, "U-700");
-    this.def("FI-705", "Net H2 from CCR", "t/h", 0, 15, "U-700");
-    this.def("FI-706", "H2 delivered to consumers", "t/h", 0, 30, "U-700", "calc");
-    this.def("XI-707", "H2 shortfall to consumers", "t/h", 0, 10, "U-700", "calc");
+    this.def("FI-704", "H2 spilled to fuel gas", "t/h", 0, 10, "U-510");
+    this.def("FI-705", "Net H2 from CCR", "t/h", 0, 15, "U-510");
+    this.def("FI-706", "H2 delivered to consumers", "t/h", 0, 30, "U-510", "calc");
+    this.def("XI-707", "H2 shortfall to consumers", "t/h", 0, 10, "U-510", "calc");
     this.lags.ccr = new Lag(120, h2.producers.find((p) => p.name.startsWith("CCR"))?.kgps ?? 0);
     // ---------- steam
     const st = cal.steam;
@@ -403,7 +403,7 @@ export class DynamicPlant {
     v["TI-204"] = S["TI-204"].step(o.Treg - 273.15, h);
     v["XI-205"] = o.CTO; v["XI-206"] = 100 * o.X; v["XI-207"] = 100 * o.Crgc; v["XI-208"] = o.Ck * 3.6; v["FI-209"] = (G * 60) / 1000;
     this.status["FCC model"] = o.valid ? "valid" : "outside validated window";
-    // ======================= H2 header (U-700)
+    // ======================= H2 header (U-510)
     const h2 = this.cal.h2;
     const ccrNom = h2.producers.find((p) => p.name.startsWith("CCR"))?.kgps ?? 0;
     const ccr = this.lags.ccr.step(ccrNom, h);
