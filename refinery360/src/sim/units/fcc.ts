@@ -2,7 +2,7 @@
  * Zone D - Fluid catalytic cracking (flagship unit): riser kinetics + reactor/regenerator heat balance.
  *
  * Riser: six-lump kinetic scheme (VGO -> LCO, gasoline, LPG, dry gas, coke; LCO -> gasoline, LPG, dry gas, coke;
- * gasoline -> LPG, dry gas, coke), structure after Ancheyta-Juarez et al. (R-ANCHEYTA-1999).
+ * gasoline -> LPG, dry gas, coke), structure after Ancheyta-Juarez et al. (R-ANCHEYTA-1997).
  *   dy_VGO/dt = - k_VGO(T) phi(t) CTO y_VGO^2                    (second order in gas oil)
  *   dy_j/dt   = sum_i nu_ij k_i(T) phi(t) CTO y_i^n_i - k_j(T) phi(t) CTO y_j
  *   phi(t)    = exp(-alpha t)                                   (catalyst decay by coke, time-on-stream form)

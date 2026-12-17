@@ -44,6 +44,7 @@ number from them is used (Phase 3 onward).** Web items W1-W5 were seen as search
 | R-SMITH-1959 | Smith, R.B. Kinetic analysis of naphtha reforming with platinum catalyst. Chem. Eng. Prog. 55(6) (1959) 76 | A | Reformer |
 | R-EP-1997 | Ebert, Panchal. Analysis of Exxon crude-oil-slip-stream coking data. Fouling Mitigation of Industrial Heat-Exchange Equipment, Begell House (1997) | A | Threshold fouling model (crude preheat) |
 | R-BRC-1990 | Bremner, Rudin, Cook. Melt flow index values and molecular weight distributions of commercial thermoplastics. J. Appl. Polym. Sci. 41 (1990) 1617 | A | MFI vs Mw |
+| R-ISO-2533 | ISO 2533:1975 Standard Atmosphere (dry air composition) | A | Air composition for combustion |
 | R-DP-1980 | Dormand, Prince. A family of embedded Runge-Kutta formulae. J. Comput. Appl. Math. 6 (1980) 19 | A | ODE integrator |
 
 ## Standards (concepts only; no clause is quoted as verified)

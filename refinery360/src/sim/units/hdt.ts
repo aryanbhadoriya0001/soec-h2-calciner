@@ -3,7 +3,7 @@
  *
  * Kinetics (trickle bed, isothermal at the weighted-average bed temperature WABT, plug flow in space time
  * tau = 1/LHSV), per pseudo-component i, structure after Froment/Ancheyta-type lumped HDT models
- * (R-ANCHEYTA-2011); every rate constant and adsorption constant here is an ASSUMPTION calibrated to give
+ * (R-KH-1996); every rate constant and adsorption constant here is an ASSUMPTION calibrated to give
  * typical public performance ranges, not data of any catalyst:
  *   reactive S   dS1/dtau = - a k1(T) f(Tb) S1 pH2^0.5 / (1 + K_H2S pH2S)^2
  *   refractory S dS2/dtau = - a k2(T) f(Tb) S2 pH2^0.5 / ((1 + K_H2S pH2S)^2 (1 + K_N N_ppm))
@@ -296,7 +296,7 @@ export function runHdt(kind: HdtKind, id: string, feed: Stream, ov?: Overrides, 
     kpis,
     utilities: { firedDuty: heaterDuty, firedEfficiency: p.si("heaterEff"), steamLP: 0.03 * feedLiq.mass, power: (treatKmol * 1000 * R * 323 * Math.log(Pr / (Pr - 8e5))) / 0.75 + ((feedLiq.mass / 800) * Pr) / 0.7, coolingDuty: strip.Qc + Math.max(0, streamEnthalpy(effAd) - streamEnthalpy(hp.vap) - streamEnthalpy(hp.liq)) * 0.4 },
     warnings,
-    model: { name: "Lumped HDS/HDN/aromatic-saturation kinetics at WABT, exact element ledger", status: "illustrative", basis: "Langmuir-Hinshelwood form (R-ANCHEYTA-2011); all constants [A]" },
+    model: { name: "Lumped HDS/HDN/aromatic-saturation kinetics at WABT, exact element ledger", status: "illustrative", basis: "Langmuir-Hinshelwood form (R-KH-1996); all constants [A]" },
     profiles: { bed: { z, T: Tp.map((t) => t - 273.15) }, sCurve: [560, 580, 600, 620, 640, 660, 680, 700].map((T) => ({ T: T - 273.15, S: sPpmAt(T) })) },
   });
   // the wash water leaves via sour water; HP water stream holds condensed water only (none here)

@@ -114,7 +114,7 @@ export function allocate(ep: number[], sig: number[]) {
   return { cut, disc };
 }
 
-function buildProducts(feed: Stream, ep: number[], sig: number[], names: string[]): Stream[] {
+export function buildProducts(feed: Stream, ep: number[], sig: number[], names: string[]): Stream[] {
   const { cut, disc } = allocate(ep, sig);
   const out = names.map((nm) => new Stream(nm, feed.T, feed.P));
   for (let i = 0; i < NCUT; i++) for (let k = 0; k < out.length; k++) {
