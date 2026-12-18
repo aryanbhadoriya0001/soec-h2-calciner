@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useEngine, clock } from "./engine/client";
+import { useEngine, clock, CASES, setCase } from "./engine/client";
 import { useNav, NAV } from "./nav";
 import { Overview } from "./pages/Overview";
 import { UnitPage } from "./pages/UnitPage";
@@ -9,6 +9,7 @@ import { Troubleshoot } from "./pages/Troubleshoot";
 import { SafetyEnv } from "./pages/SafetyEnv";
 import { Learn } from "./pages/Learn";
 import { ModelPage } from "./pages/ModelPage";
+import { SitePage } from "./pages/SitePage";
 import { Tour } from "./components/Tour";
 import { LESSONS } from "./data/learn";
 const Plant3D = lazy(() => import("./three/Plant3D"));
@@ -16,7 +17,7 @@ const Plant3D = lazy(() => import("./three/Plant3D"));
 const hms = (t: number) => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = Math.floor(t % 60); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; };
 
 function TopBar() {
-  const { snap, running, speed } = useEngine();
+  const { snap, running, speed, caseId, ready, switching } = useEngine();
   const go = useNav((s) => s.go), setTour = useNav((s) => s.setTour);
   const al = snap?.alarms ?? [];
   const unack = al.filter((a) => a.state === "UNACK" || a.state === "RTN_UNACK").length;
@@ -25,6 +26,9 @@ function TopBar() {
     <div className="font-semibold tracking-wide text-cyan-300">INTEGRATED REFINERY 360</div>
     <div className="text-[11px] text-slate-500 hidden lg:block">Training digital twin · conceptual model · not a real plant</div>
     <div className="flex-1" />
+    <select className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[12px] text-slate-200" value={caseId} disabled={!ready || switching} onChange={(e) => setCase(e.target.value)} title="Site case: changes the whole simulator">
+      {CASES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+    </select>
     <div className="flex items-center gap-1 text-[12px]">
       <span className="text-slate-400 mr-1">Sim clock</span>
       <span className="num text-slate-100 w-16">{snap ? hms(snap.t) : "--:--:--"}</span>
@@ -51,7 +55,7 @@ function Side() {
 }
 
 export function App() {
-  const { ready, error, initMs } = useEngine();
+  const { ready, error, initMs, epoch, caseId, switching } = useEngine();
   const page = useNav((s) => s.page);
   // the 3D scene stays mounted after its first visit (keeps camera state and avoids WebGL context churn)
   const [seen3d, setSeen3d] = useState(false);
@@ -67,6 +71,7 @@ export function App() {
   else if (page === "safety") body = <SafetyEnv />;
   else if (page === "learn") body = <Learn />;
   else if (page === "model") body = <ModelPage />;
+  else if (page === "site") body = <SitePage />;
   else if (LESSONS.some((l) => l.key === page)) body = <UnitPage k={page} />;
   return <div className="h-full flex flex-col">
     <TopBar />
@@ -74,7 +79,9 @@ export function App() {
       <Side />
       <main className="flex-1 overflow-y-auto relative">
         {ready && seen3d && <div className="absolute inset-0" style={{ display: page === "plant3d" ? "block" : "none" }}><Suspense fallback={<div className="p-6">Loading 3D…</div>}><Plant3D active={page === "plant3d"} /></Suspense></div>}
-        {body}
+        {ready && caseId !== "generic" && page !== "site" && page !== "plant3d" && <div className="mx-4 mt-3 px-3 py-1.5 rounded border border-amber-700/60 bg-amber-950/40 text-[12px] text-amber-200">Site case: one equivalent train of the Jamnagar-type public-data case, {caseId === "R1" ? "refinery 1" : "refinery 2"} (independent educational approximation, not site data). <button className="underline" onClick={() => useNav.getState().go("site")}>Site view</button></div>}
+        <div key={epoch}>{body}</div>
+        {switching && <div className="absolute inset-0 z-50 bg-slate-950/80 flex items-center justify-center text-slate-200"><div><div className="text-lg">Switching site case…</div><div className="text-sm text-slate-400">Re-solving the flowsheet and re-calibrating the dynamic plant.</div></div></div>}
       </main>
     </div>
     {ready && <Tour />}

@@ -14,8 +14,10 @@ export interface Progress { done: number; total: number; label: string }
 interface Store {
   ready: boolean; error: string | null; base: Summary | null; meta: Record<string, TagMeta>; areas: Record<string, string>;
   snap: Snapshot | null; trend: Trend | null; running: boolean; speed: number; initMs: number;
+  /** site case: 'generic' training refinery, or a public-data block id ('R1', 'R2'); epoch bumps on every re-initialisation */
+  caseId: string; epoch: number; switching: boolean;
 }
-export const useEngine = create<Store>(() => ({ ready: false, error: null, base: null, meta: {}, areas: {}, snap: null, trend: null, running: true, speed: 10, initMs: 0 }));
+export const useEngine = create<Store>(() => ({ ready: false, error: null, base: null, meta: {}, areas: {}, snap: null, trend: null, running: true, speed: 10, initMs: 0, caseId: "generic", epoch: 0, switching: false }));
 
 worker.onmessage = (e: MessageEvent) => {
   const m = e.data;
@@ -33,8 +35,19 @@ export function call<T = any>(type: string, payload?: unknown, onProgress?: (p: 
   return new Promise<T>((res, rej) => { pending.set(id, { res, rej, onProgress }); worker.postMessage({ id, type, payload }); });
 }
 
-call("init").then((d: any) => useEngine.setState({ ready: true, base: d.summary, meta: d.meta, areas: d.areas, initMs: d.ms }))
-  .catch((e: Error) => useEngine.setState({ error: e.message }));
+function initCase(caseId: string) {
+  return call("init", { caseId }).then((d: any) => useEngine.setState((s) => ({ ready: true, base: d.summary, meta: d.meta, areas: d.areas, initMs: d.ms, caseId: d.caseId, epoch: s.epoch + 1, trend: null, switching: false })))
+    .catch((e: Error) => useEngine.setState({ error: e.message, switching: false }));
+}
+initCase("generic");
+
+export const CASES = [
+  { id: "generic", label: "Generic training refinery" },
+  { id: "R1", label: "Jamnagar-type case: refinery 1 (one train)" },
+  { id: "R2", label: "Jamnagar-type case: refinery 2 (one train)" },
+];
+/** Switch the whole simulator (steady state, dynamics, DCS, analyses) to another site case. */
+export function setCase(caseId: string) { useEngine.setState({ switching: true }); return initCase(caseId); }
 
 export const clock = {
   play: () => { useEngine.setState({ running: true }); return call("clock", { running: true }); },

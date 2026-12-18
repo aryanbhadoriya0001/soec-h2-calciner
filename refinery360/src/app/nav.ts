@@ -8,6 +8,7 @@ export const useNav = create<NavState>((set) => ({
 export const NAV: { key: string; n?: number; label: string; group: string }[] = [
   { key: "overview", n: 1, label: "Plant overview", group: "Plant" },
   { key: "plant3d", label: "3D plant", group: "Plant" },
+  { key: "site", label: "Jamnagar public-data case", group: "Plant" },
   { key: "crude", n: 2, label: "Crude handling", group: "Process units" },
   { key: "cdu", n: 3, label: "Crude distillation (CDU)", group: "Process units" },
   { key: "vdu", n: 4, label: "Vacuum distillation (VDU)", group: "Process units" },

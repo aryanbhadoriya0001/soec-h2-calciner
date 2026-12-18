@@ -28,6 +28,7 @@ import { runCracker, CrackerResult } from "../units/cracker";
 import { runAromatics, pygasHT, AroResult } from "../units/aromatics";
 import { runPolymers } from "../units/polymers";
 import { smrForH2, lhvW, naturalGas, SMR_PARAMS } from "../units/h2plant";
+import { runGasifier, GasifierResult } from "../units/gasifier";
 import { runSulphur } from "../units/sulphur";
 import { isomerise, alkylate } from "../units/light";
 import { brent } from "../core/numerics";
@@ -45,8 +46,12 @@ export interface RefineryConfig {
   cduFouling?: number;
   /** Optional hydrogen plant capacity limit, t/h H2 (scenario: hydrogen supply constraint). */
   smrMaxH2?: number;
+  /** Hydrogen make-up source: natural-gas SMR (default) or petcoke gasification fed from the coker, with SMR as back-up. */
+  h2Source?: "smr" | "gasification";
+  /** Largest share of coker petcoke that may go to the gasifier (default 1). */
+  gasifierCokeMax?: number;
 }
-export type UnitKey = "LIGHT" | "LNHT" | "CDU" | "VDU" | "COKER" | "VGOHT" | "FCC" | "HCU" | "HCU1" | "NHT" | "CCR" | "KHT" | "DHDT" | "GHDS" | "CRACKER" | "ARO" | "POLY" | "SMR" | "SRU" | "SPECS";
+export type UnitKey = "LIGHT" | "LNHT" | "CDU" | "VDU" | "COKER" | "VGOHT" | "FCC" | "HCU" | "HCU1" | "NHT" | "CCR" | "KHT" | "DHDT" | "GHDS" | "CRACKER" | "ARO" | "POLY" | "SMR" | "SRU" | "SPECS" | "GASIFIER";
 
 export const DEFAULT_CONFIG: RefineryConfig = {
   crudeRate: 1500,
@@ -73,7 +78,7 @@ export interface RefineryResult {
   streams: Record<string, Stream>;
   pools: Record<string, PoolResult>;
   products: ProductLine[];
-  h2: { producers: { name: string; tph: number }[]; consumers: { name: string; tph: number }[]; smr: number; shortfall: number };
+  h2: { producers: { name: string; tph: number }[]; consumers: { name: string; tph: number }[]; smr: number; gasifier: number; shortfall: number };
   fuel: { demandMW: number; fuelGasMW: number; ngImportMW: number; ngImportTph: number; flareMW: number; boilerMW: number; chpFuelMW: number; chpPowerMW: number };
   utilities: { powerImportMW: number; powerMW: number; steamHP: number; steamMP: number; steamLP: number; coolingMW: number };
   emissions: { co2: { source: string; tph: number }[]; co2Total: number; so2tpd: number; noxTpd: number; co2PerTonneCrude: number };
@@ -82,7 +87,7 @@ export interface RefineryResult {
   sankey: { nodes: string[]; links: { source: string; target: string; value: number }[] };
   warnings: SimWarning[];
   timings: Record<string, number>;
-  details: { cdu: ReturnType<typeof runCduVdu>; fcc: ReturnType<typeof runFcc>; hcu: ReturnType<typeof runHcu>; coker: ReturnType<typeof runCoker> | null; ccr: ReturnType<typeof runCcr>; cracker: CrackerResult; aro: AroResult; poly: ReturnType<typeof runPolymers>; smr: ReturnType<typeof smrForH2>; sru: ReturnType<typeof runSulphur>; hdt: Record<string, HdtResult> };
+  details: { cdu: ReturnType<typeof runCduVdu>; fcc: ReturnType<typeof runFcc>; hcu: ReturnType<typeof runHcu>; coker: ReturnType<typeof runCoker> | null; ccr: ReturnType<typeof runCcr>; cracker: CrackerResult; aro: AroResult; poly: ReturnType<typeof runPolymers>; smr: ReturnType<typeof smrForH2>; gasifier: GasifierResult | null; sru: ReturnType<typeof runSulphur>; hdt: Record<string, HdtResult> };
 }
 
 const add = (name: string, ...ss: (Stream | null | undefined)[]) => { const s = new Stream(name, 313.15, 5e5); for (const x of ss) if (x) s.addFlows(x); return s; };
@@ -217,10 +222,19 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   fuelGas.push(ccrImp, crkImp);
   const demand = h2Cons.reduce((a, b) => a + b.kg, 0);
   const deficit = demand - ccrH2 - crkH2;
+  // optional petcoke gasification (linear in coke fed, so the share f meets the deficit exactly unless capped)
+  let gasf: GasifierResult | null = null, cokeToGas: Stream | null = null;
+  if (cfg.h2Source === "gasification" && coker && deficit > 0 && coker.products.coke.mass > 0) {
+    const probe = runGasifier(coker.products.coke, cfg.ov.GASIFIER);
+    const f = Math.min(cfg.gasifierCokeMax ?? 1, deficit / probe.h2kgps);
+    if (f > 1e-9) { cokeToGas = frac(coker.products.coke, f, "Petcoke to gasifier"); gasf = runGasifier(cokeToGas, cfg.ov.GASIFIER); reg(gasf.unit); fuelGas.push(gasf.tailGas); }
+  }
+  const gasH2 = gasf?.h2kgps ?? 0;
+  const smrNeed = deficit - gasH2;
   const smrCap = cfg.smrMaxH2 !== undefined ? cfg.smrMaxH2 / 3.6 : Infinity;
-  const h2Shortfall = Math.max(0, deficit - smrCap);
+  const h2Shortfall = Math.max(0, smrNeed - smrCap);
   let h2CutFeed = 0; // t/h of DHDT feed that cannot be treated (downgraded)
-  const smr = smrForH2(Math.max(0, Math.min(deficit, smrCap)), cfg.ov.SMR);
+  const smr = smrForH2(Math.max(0, Math.min(smrNeed, smrCap)), cfg.ov.SMR);
   if (h2Shortfall > 0) {
     const dh = hdt.DHDT;
     const specific = dh ? dh.h2Makeup / Math.max(1e-9, dh.unit.inlets.feed.mass) : 0.01;
@@ -314,7 +328,8 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   addP("jet", "Jet / kerosene", "fuels", jet.stream, "jet");
   addP("diesel", "Diesel (ULSD)", "fuels", dsl.stream, "diesel");
   addP("fuelOil", "Fuel oil", "fuels", fo.stream, "fuelOil");
-  if (coker) addP("coke", coker.anode.grade === "anode" ? "Petroleum coke (anode grade)" : "Petroleum coke (fuel grade)", "by-products", coker.products.coke, coker.anode.grade === "anode" ? "cokeAnode" : "cokeFuel");
+  const cokeSale = coker ? (cokeToGas ? frac(coker.products.coke, 1 - cokeToGas.mass / coker.products.coke.mass, "Petroleum coke (sales)") : coker.products.coke) : null;
+  if (coker && cokeSale) addP("coke", coker.anode.grade === "anode" ? "Petroleum coke (anode grade)" : "Petroleum coke (fuel grade)", "by-products", cokeSale, coker.anode.grade === "anode" ? "cokeAnode" : "cokeFuel");
   const sulphurS = Stream.of("Liquid sulphur", 413, 2e5, {}); sulphurS.m[0] = 0;
   addP("hdpe", "HDPE", "polymers", poly.pe.polymer, "hdpe");
   addP("pp", "Polypropylene", "polymers", poly.pp.polymer, "pp");
@@ -324,7 +339,8 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   addP("px", "Paraxylene", "petrochemicals", aro.products.px, "px");
   addP("mx", "Mixed xylenes", "petrochemicals", aro.products.mixedXylenesOut, "mx");
   addP("c4", "Crude C4", "petrochemicals", crk.products.crudeC4, "c4");
-  const sulphurTph = sru.sulphur * 3.6;
+  const gasS = gasf?.acidS ?? 0; // kg/s S from gasifier acid gas, recovered (assumed same recovery route as the SRU)
+  const sulphurTph = (sru.sulphur + gasS) * 3.6;
   products.push({ key: "sulphur", name: "Sulphur", group: "by-products", tph: sulphurTph, price: pr.raw("sulphur"), value: sulphurTph * pr.raw("sulphur"), stream: Stream.of("sulphur (as S)", 413, 2e5, {}) });
 
   // ------------------------------------------------------------------ emissions (CO2 by carbon balance)
@@ -338,6 +354,7 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
     { source: "Imported natural gas (fuel)", tph: co2(ngC) },
     { source: "FCC regenerator (coke burn)", tph: co2(cOf(fcc.products.flue)) },
     { source: "SMR (process + fuel)", tph: smr ? co2(cOf(smr.flue)) : 0 },
+    { source: "Petcoke gasifier (hydrogen)", tph: gasf ? co2(cOf(gasf.co2)) : 0 },
     { source: "Cracker caustic wash (CO2)", tph: co2(cOf(crk.unit.outlets.spentCaustic)) },
   ];
   const co2Total = co2Rows.reduce((a, b) => a + b.tph, 0);
@@ -353,6 +370,7 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   const sIn = sOf(crude);
   const sFates = [
     { name: "Liquid sulphur (SRU)", tph: sru.sulphur * 3.6 },
+    ...(gasS > 0 ? [{ name: "Sulphur from gasifier acid gas", tph: gasS * 3.6 }] : []),
     { name: "In products", tph: products.reduce((a, p) => a + sOf(p.stream), 0) * 3.6 },
     { name: "SO2 to air (S)", tph: (so2 / 24) * (MW_ELEM.S / comp("SO2").MW) },
     { name: "Spent caustic / stripped water", tph: (sOf(crk.unit.outlets.spentCaustic) + sOf(sru.strippedWater)) * 3.6 },
@@ -383,7 +401,7 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
   link("Light naphtha", "Steam cracker", lnCrk.mass); link("Light naphtha", "Gasoline", lnGas.mass); link("LPG", "Gasoline", alky.alky.mass + butanes.mass);
   link("VGO (FCC)", "Gasoline", ghds.product.mass); link("VGO (FCC)", "LPG", fccLpg.mass); link("VGO (FCC)", "Polymers", fccC3.mass); link("VGO (FCC)", "Gas oil (DHDT)", fcc.products.lco.mass); link("VGO (FCC)", "Fuel oil", fcc.products.slurry.mass);
   link("VGO (HCU)", "Jet", hcu.products.kero.mass); link("VGO (HCU)", "Diesel", hcu.products.diesel.mass); link("VGO (HCU)", "Naphtha (NHT/CCR)", hcu.products.naphtha.mass); link("VGO (HCU)", "Steam cracker", hcu.products.ucoBleed.mass);
-  if (coker) { link("Coker", "Coke", coker.products.coke.mass); link("Coker", "Naphtha (NHT/CCR)", coker.products.naphtha.mass); link("Coker", "Gas oil (DHDT)", coker.products.lcgo.mass); link("Coker", "VGO (HCU)", coker.products.hcgo.mass); }
+  if (coker) { link("Coker", "Coke", cokeSale?.mass ?? 0); if (cokeToGas) link("Coker", "Hydrogen (gasifier)", cokeToGas.mass); link("Coker", "Naphtha (NHT/CCR)", coker.products.naphtha.mass); link("Coker", "Gas oil (DHDT)", coker.products.lcgo.mass); link("Coker", "VGO (HCU)", coker.products.hcgo.mass); }
   link("Naphtha (NHT/CCR)", "Aromatics", refAro.mass); link("Naphtha (NHT/CCR)", "Gasoline", refGas.mass);
   link("Kero (KHT)", "Jet", kht.product.mass); link("Gas oil (DHDT)", "Diesel", dhdt.product.mass);
   link("Steam cracker", "Polymers", crk.products.ethylene.mass + crk.products.propylene.mass); link("Steam cracker", "Aromatics", pht.product.mass); link("Steam cracker", "Petrochemicals", crk.products.crudeC4.mass); link("Steam cracker", "Fuel oil", crk.products.pfo.mass);
@@ -396,8 +414,8 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
     pools: { lpg: lpgPool, gasoline: gasPool, jet, diesel: dsl, fuelOil: fo },
     products,
     h2: {
-      producers: [{ name: "CCR reformer", tph: ccrH2 * 3.6 }, { name: "Steam cracker", tph: crkH2 * 3.6 }, { name: "SMR (sized to deficit)", tph: (smr?.h2kgps ?? 0) * 3.6 }, ...(h2Shortfall > 0 ? [{ name: "SHORTFALL (not available)", tph: h2Shortfall * 3.6 }] : [])],
-      consumers: h2Cons.map((c) => ({ name: c.name, tph: c.kg * 3.6 })), smr: (smr?.h2kgps ?? 0) * 3.6, shortfall: h2Shortfall * 3.6,
+      producers: [{ name: "CCR reformer", tph: ccrH2 * 3.6 }, { name: "Steam cracker", tph: crkH2 * 3.6 }, ...(gasf ? [{ name: "Petcoke gasifier", tph: gasf.h2kgps * 3.6 }] : []), { name: "SMR (sized to deficit)", tph: (smr?.h2kgps ?? 0) * 3.6 }, ...(h2Shortfall > 0 ? [{ name: "SHORTFALL (not available)", tph: h2Shortfall * 3.6 }] : [])],
+      consumers: h2Cons.map((c) => ({ name: c.name, tph: c.kg * 3.6 })), smr: (smr?.h2kgps ?? 0) * 3.6, gasifier: gasH2 * 3.6, shortfall: h2Shortfall * 3.6,
     },
     fuel: { demandMW: demandW / 1e6, fuelGasMW: fgLHV / 1e6, ngImportMW: ngImportW / 1e6, ngImportTph: ngImportKg * 3.6, flareMW: flareW / 1e6, boilerMW: boilerMW / 1e6, chpFuelMW: chpFuel / 1e6, chpPowerMW: chpPower / 1e6 },
     utilities: { powerImportMW: powerImport / 1e6, powerMW: power / 1e6, steamHP: steamHP * 3.6, steamMP: steamMP * 3.6, steamLP: steamLP * 3.6, coolingMW: cooling / 1e6 },
@@ -410,7 +428,7 @@ export function runRefinery(cfgIn: Partial<RefineryConfig> = {}): RefineryResult
     economics: { revenue, crudeCost, ngCost, powerCost, co2Cost, h2ShortfallPenalty, margin, marginPerBbl: margin / bblPerH, marginPerT: margin / cfg.crudeRate },
     sankey: { nodes, links: L },
     warnings, timings: T,
-    details: { cdu, fcc, hcu, coker, ccr, cracker: crk, aro, poly, smr, sru, hdt },
+    details: { cdu, fcc, hcu, coker, ccr, cracker: crk, aro, poly, smr, gasifier: gasf, sru, hdt },
   };
 }
 

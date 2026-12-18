@@ -47,6 +47,24 @@ Deploy: copy `dist/` to any static web host (GitHub Pages, Netlify, S3, an inter
 - `src/app/engine/worker.ts` runs the engine off the UI thread. It streams snapshots of the dynamic plant at 5 Hz.
 - `tests/` covers thermodynamics, every unit's element balance, whole-refinery closure under four configurations, specs, dynamics/PID/alarms, pinch, LOPA/SIL, the API 520 example, and LP verification.
 
+## Public-data site case: Jamnagar-type complex
+
+`src/sim/data/jamnagar.ts` holds a register of **published** facts about the Jamnagar refining complex (crude capacity
+1.4 million bbl/d, Nelson complexity index 21.1, two refineries, paraxylene 4.6 Mt/y, off-gas cracker 1.7 Mt/y ethylene,
+petcoke gasification, the 2007 design capacities of the second refinery), each with its source URL and date.
+`src/sim/flowsheet/site.ts` represents the complex as two refinery blocks. Each block is the full training flowsheet at one
+train (~255 kbbl/d) with an **assumed** [A] crude slate, routing and hydrotreating severity, scaled by the number of
+equivalent trains (`k = capacity / train capacity`; n trains gives n times the flows). Hydrogen comes from a new
+petcoke-gasification unit (`src/sim/units/gasifier.ts`, U-560: stoichiometric gasification + shift + PSA with a lumped
+efficiency [A]; element balance closes exactly, including slag). The page "Jamnagar public-data case" shows the facts,
+the assumptions, site totals and a model-vs-nameplate comparison. The gaps are left visible on purpose: the model is not
+calibrated to the site. The top-bar selector loads one train of either refinery into the whole simulator (overview, units,
+DCS, troubleshooting, optimisation, 3D).
+
+This is an independent educational approximation. It is not affiliated with or endorsed by the owner, uses no operating,
+design or confidential data, uses no logos or trademarks, and the 3D layout is generic. Numbers are model outputs, not site
+performance.
+
 ## Calculation reporting
 
 The **Models & validation** page shows the model card for every unit: model, basis and sources, validation status and element-balance error. Status levels:

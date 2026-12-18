@@ -141,7 +141,7 @@ export const LESSONS: UnitLesson[] = [
     monitor: { process: ["RON/aromatics of reformate", "Temperature drops across reactors", "H2 purity and yield"], mechanical: ["Catalyst circulation", "Heater tubes"], instrument: ["Analysers for moisture and chloride"] },
   },
   {
-    key: "h2s", title: "Hydrogen & sulphur management", short: "Hydrogen & sulphur", units: ["U-500", "U-540"], dynArea: "U-510", zone: "h2s",
+    key: "h2s", title: "Hydrogen & sulphur management", short: "Hydrogen & sulphur", units: ["U-500", "U-560", "U-540"], dynArea: "U-510", zone: "h2s",
     oneLiner: "Balances the hydrogen network and turns the sulphur removed from fuels into solid sulphur.",
     why: "Hydrotreaters and the hydrocracker consume large amounts of hydrogen; the reformer and cracker supply part of it and a steam methane reformer (SMR) fills the gap. All the sulphur removed ends up as H2S, which must be recovered (it is toxic and would make SO2).",
     feed: "SMR: natural gas and steam. SRU: H2S-rich acid gas from amine regeneration and sour water stripping.",

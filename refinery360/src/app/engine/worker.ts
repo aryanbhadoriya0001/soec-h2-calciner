@@ -16,6 +16,8 @@ import { SCENARIOS, steadyImpact, downstreamTrace, scenarioById } from "../../si
 import { causeEffectMatrix } from "../../sim/analysis/causeEffect";
 import { minimalCutSets, importance, ftProbability, rpn, equipmentAvailability } from "../../sim/analysis/rca";
 import { tune, identifyFopdt, simulateLoop } from "../../sim/dynamics/tuning";
+import { runSite, JAMNAGAR_CASE } from "../../sim/flowsheet/site";
+import { JAMNAGAR_FACTS, JAMNAGAR_GAPS } from "../../sim/data/jamnagar";
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 let base: RefineryResult;
@@ -31,13 +33,22 @@ const progress = (id: number) => (done: number, total: number, label: string) =>
 
 function newPlant() { plant = new DynamicPlant(cal); plant.step(300); }
 
-function init() {
+/** Site cases: the generic training refinery, or one equivalent train of a public-data site block. */
+function caseConfig(caseId: string): RefineryConfig {
+  const b = JAMNAGAR_CASE.blocks.find((x) => x.id === caseId);
+  if (!b) return DEFAULT_CONFIG;
+  return { ...DEFAULT_CONFIG, ...b.config, route: { ...DEFAULT_CONFIG.route, ...(b.config.route ?? {}) }, ov: { ...DEFAULT_CONFIG.ov, ...(b.config.ov ?? {}) } };
+}
+let caseId = "generic";
+
+function init(id = "generic") {
   const t0 = performance.now();
-  base = runRefinery(DEFAULT_CONFIG);
+  caseId = id; cache.clear(); db = null;
+  base = runRefinery(caseConfig(id));
   cal = calibrateDynamics(base);
   newPlant();
   const meta = plant.meta;
-  return { summary: summarise(base), meta, areas: AREAS, ms: performance.now() - t0 };
+  return { summary: summarise(base), meta, areas: AREAS, ms: performance.now() - t0, caseId };
 }
 
 // real-time loop: 5 ticks per second
@@ -55,7 +66,16 @@ const scenarioView = (s: (typeof SCENARIOS)[number]) => {
 
 async function handle(id: number, type: string, p: any): Promise<unknown> {
   switch (type) {
-    case "init": return init();
+    case "init": return init(p?.caseId);
+    case "site": {
+      if (cache.has("site")) return cache.get("site");
+      const s = runSite(JAMNAGAR_CASE);
+      const out = {
+        case: s.case, totals: s.totals, products: s.products, compare: s.compare, facts: JAMNAGAR_FACTS, gaps: JAMNAGAR_GAPS,
+        blocks: s.blocks.map((b, i) => ({ id: b.id, name: b.name, capacityKbpd: b.capacityKbpd, trainKbpd: b.trainKbpd, k: b.k, capacityBasis: JAMNAGAR_CASE.blocks[i].capacityBasis, assumptions: JAMNAGAR_CASE.blocks[i].assumptions, summary: summarise(b.result) })),
+      };
+      cache.set("site", out); return out;
+    }
     case "steady": { const r = runRefinery(p as RefineryConfig); return summarise(r); }
     case "clock": if (p.running !== undefined) running = p.running; if (p.speed) speed = p.speed; if (p.reset) newPlant(); if (p.step) plant.step(p.step); return { running, speed };
     case "watch": watch = p.tags; return true;
@@ -81,14 +101,14 @@ async function handle(id: number, type: string, p: any): Promise<unknown> {
     }
     case "causeEffect": { if (!cache.has("ce")) cache.set("ce", causeEffectMatrix(cal, 3)); return cache.get("ce"); }
     case "lp": {
-      if (!db) db = buildDeltaBase(DEFAULT_CONFIG, 150, progress(id), base);
+      if (!db) db = buildDeltaBase(base.config, 150, progress(id), base);
       const lp = solveSlateLP(db, { avail: p?.avail, caps: p?.caps });
       if (lp.status !== "optimal") return { status: lp.status };
-      const v = verifyLP(DEFAULT_CONFIG, lp);
+      const v = verifyLP(base.config, lp);
       return { lp, verify: { margin: v.margin, co2: v.co2, loads: v.loads, failedSpecs: v.failedSpecs, summary: summarise(v.result) }, tradeoff: co2Tradeoff(db, 10), db: { crudes: db.crudes, x0: db.x0, d: db.d, caps: db.caps, base: db.base }, loads: LOADS.map(({ key, label, unit }) => ({ key, label, unit })), avail: AVAILABILITY };
     }
-    case "pareto": { const k = "pareto"; if (!cache.has(k)) cache.set(k, paretoSearch(p?.n ?? 24, 7, DEFAULT_CONFIG, progress(id))); return cache.get(k); }
-    case "tornado": { const k = "tornado"; if (!cache.has(k)) cache.set(k, tornado(DEFAULT_CONFIG, progress(id), base)); return cache.get(k); }
+    case "pareto": { const k = "pareto"; if (!cache.has(k)) cache.set(k, paretoSearch(p?.n ?? 24, 7, base.config, progress(id))); return cache.get(k); }
+    case "tornado": { const k = "tornado"; if (!cache.has(k)) cache.set(k, tornado(base.config, progress(id), base)); return cache.get(k); }
     case "energy": {
       const k = "energy" + p.dTmin; if (cache.has(k)) return cache.get(k);
       const t = cduEnergyTargets(base, p.dTmin ?? 20);
@@ -99,10 +119,10 @@ async function handle(id: number, type: string, p: any): Promise<unknown> {
     case "environment": {
       if (cache.has("env")) return cache.get("env");
       const cases = [{ name: "Base case", result: base }];
-      const add = (name: string, c: Partial<RefineryConfig>) => { try { cases.push({ name, result: runRefinery({ ...DEFAULT_CONFIG, ...c }) }); } catch { /* skip */ } };
+      const add = (name: string, c: Partial<RefineryConfig>) => { try { cases.push({ name, result: runRefinery({ ...base.config, ...c }) }); } catch { /* skip */ } };
       add("Heavier slate (40 % heavy sour)", { slate: { LSW: 0.2, MSO: 0.4, HSO: 0.4 } });
       add("Lighter slate (60 % light sweet)", { slate: { LSW: 0.6, MSO: 0.3, HSO: 0.1 } });
-      add("Max petrochemicals (all light naphtha to cracker)", { route: { ...DEFAULT_CONFIG.route, lnToCracker: 1 } });
+      add("Max petrochemicals (all light naphtha to cracker)", { route: { ...base.config.route, lnToCracker: 1 } });
       add("Fouled preheat (3x design)", { cduFouling: 3 });
       const out = { env: environmentSummary(base), compare: compareEnvironment(cases) };
       cache.set("env", out); return out;
